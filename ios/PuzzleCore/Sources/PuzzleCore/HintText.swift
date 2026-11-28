@@ -96,9 +96,9 @@ public enum HintText {
         case .DIFF_FLOOR: return "\(a) won't share a floor with \(b)."
         case .HIGHER: return "\(a) lives higher up than \(b)."
         case .LOWER: return "\(a) lives lower down than \(b)."
-        case .ATTR_ADJ: return "\(a) wants a neighbor with \(attr)."
-        case .ATTR_NOT_ADJ: return "\(a) wants no \(attr) next door."
-        case .ATTR_SAME_FLOOR: return "\(a) wants another \(attr) on the same floor."
+        case .ATTR_ADJ: return "\(a) wants \(article(attrNoun(attr).one)) next door."
+        case .ATTR_NOT_ADJ: return "\(a) wants no \(attrNoun(attr).many) next door."
+        case .ATTR_SAME_FLOOR: return "\(a) wants another \(attrNoun(attr).one) on the same floor."
         case .EMPTY: return "\(a) wants an empty unit next door."
         }
     }
@@ -123,15 +123,40 @@ public enum HintText {
         case .DIFF_FLOOR: return "I won't share a floor with \(b)."
         case .HIGHER: return "I live higher up than \(b)."
         case .LOWER: return "I live lower down than \(b)."
-        case .ATTR_ADJ: return "I want a neighbor with \(attr)."
-        case .ATTR_NOT_ADJ: return "No \(attr) next to me."
-        case .ATTR_SAME_FLOOR: return "I want another \(attr) on my floor."
+        case .ATTR_ADJ: return "I want \(article(attrNoun(attr).one)) next to me."
+        case .ATTR_NOT_ADJ: return "No \(attrNoun(attr).many) next to me."
+        case .ATTR_SAME_FLOOR: return "I want another \(attrNoun(attr).one) on my floor."
         case .EMPTY: return "I want an empty unit next to me."
         }
     }
 
-    static func ordinal(_ n: Int) -> String {
-        switch n { case 2: return "2nd"; case 3: return "3rd"; default: return "\(n)th" }
+    public static func ordinal(_ n: Int) -> String {
+        if (11...13).contains(n % 100) { return "\(n)th" }
+        switch n % 10 {
+        case 1: return "\(n)st"
+        case 2: return "\(n)nd"
+        case 3: return "\(n)rd"
+        default: return "\(n)th"
+        }
+    }
+
+    /// Person nouns for attribute ids (design/04 §1). A resident has the attribute, so Mabel is a "cat owner", not a "cat".
+    public static func attrNoun(_ attr: String) -> (one: String, many: String) {
+        switch attr {
+        case "cat": return ("cat owner", "cat owners")
+        case "dog": return ("dog owner", "dog owners")
+        case "pet": return ("pet owner", "pet owners")
+        case "reading": return ("reader", "readers")
+        case "plants": return ("plant lover", "plant lovers")
+        case "fitness": return ("fitness fan", "fitness fans")
+        case "stars": return ("stargazer", "stargazers")
+        default: return (attr, attr + "s")
+        }
+    }
+
+    static func article(_ noun: String) -> String {
+        guard let c = noun.first else { return noun }
+        return "aeiouAEIOU".contains(c) ? "an \(noun)" : "a \(noun)"
     }
 
     public static func displayName(_ id: String) -> String { id.prefix(1).uppercased() + id.dropFirst() }

@@ -1,4 +1,5 @@
 import SwiftUI
+import SafariServices
 
 struct RootView: View {
     @EnvironmentObject private var store: LevelStore
@@ -71,15 +72,22 @@ private struct LevelTile: View {
 }
 
 struct SettingsView: View {
+    private struct Page: Identifiable {
+        let id: String
+        var url: URL { AppConfig.api.appendingPathComponent(id) }
+    }
+
     @Environment(\.dismiss) private var dismiss
+    @State private var page: Page?
 
     var body: some View {
         NavigationStack {
             List {
+                // Export my data / Delete account come with the backend wiring (/v1 auth), design/08 §0.
                 Section("About") {
-                    Link("Privacy Policy", destination: AppConfig.api.appendingPathComponent("privacy"))
-                    Link("Terms of Use", destination: AppConfig.api.appendingPathComponent("terms"))
-                    Link("Support", destination: AppConfig.api.appendingPathComponent("support"))
+                    Button("Privacy Policy") { page = Page(id: "privacy") }
+                    Button("Terms of Use") { page = Page(id: "terms") }
+                    Button("Support") { page = Page(id: "support") }
                 }
                 Section {
                     Text("Version \(AppConfig.version)").foregroundStyle(.secondary)
@@ -89,6 +97,16 @@ struct SettingsView: View {
             .toolbar {
                 Button("Done") { dismiss() }
             }
+            .sheet(item: $page) { p in
+                SafariView(url: p.url).ignoresSafeArea()
+            }
         }
     }
+}
+
+/// Legal pages open inside the app instead of throwing the player out to Safari.
+struct SafariView: UIViewControllerRepresentable {
+    let url: URL
+    func makeUIViewController(context: Context) -> SFSafariViewController { SFSafariViewController(url: url) }
+    func updateUIViewController(_ vc: SFSafariViewController, context: Context) {}
 }

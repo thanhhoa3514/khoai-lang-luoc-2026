@@ -1,12 +1,32 @@
 import SwiftUI
 import PuzzleCore
 
+/// Frames of units ("u3") and tray residents ("r1") in the "game" coordinate space, for the L1 hand and speech bubbles.
+private struct FrameKey: PreferenceKey {
+    static var defaultValue: [String: CGRect] = [:]
+    static func reduce(value: inout [String: CGRect], nextValue: () -> [String: CGRect]) {
+        value.merge(nextValue(), uniquingKeysWith: { $1 })
+    }
+}
+
+private extension View {
+    func reportFrame(_ key: String) -> some View {
+        background(GeometryReader { g in
+            Color.clear.preference(key: FrameKey.self, value: [key: g.frame(in: .named("game"))])
+        })
+    }
+}
+
 struct GameView: View {
     @StateObject private var model: GameModel
     @ObservedObject private var store: LevelStore
     private let index: Int
     private let onNext: (Int) -> Void
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var frames: [String: CGRect] = [:]
+    @State private var pulseHint = false
+    @State private var showWin = false
 
     init(store: LevelStore, index: Int, onNext: @escaping (Int) -> Void) {
         let level = store.levels[index]
@@ -19,39 +39,140 @@ struct GameView: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 16) {
-                BuildingView(model: model)
-                TrayView(model: model)
-                RulesView(model: model)
+        GeometryReader { geo in
+            let cell = cellSize(geo.size)
+            // Building, hint and tray stay put; only the rules scroll (one-hand play, design/03 §5).
+            VStack(spacing: 12) {
+                if let c = model.features.caption {
+                    Text(c).font(.callout).foregroundStyle(.secondary)
+                }
+                BuildingView(model: model, cell: cell)
                 if let h = model.hint, !h.text.isEmpty {
-                    VStack(alignment: .leading, spacing: 6) {
-                        ForEach(h.text, id: \.self) { Text($0) }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(12)
-                    .background(RoundedRectangle(cornerRadius: 12).fill(Color.yellow.opacity(0.2)))
+                    HintBanner(text: h.text)
+                }
+                TrayView(model: model, cell: cell)
+                ScrollView {
+                    RulesView(model: model).padding(.bottom, 8)
                 }
             }
-            .padding()
+            .padding(.horizontal)
+            .padding(.top, 8)
+            .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
         }
+        .coordinateSpace(name: "game")
+        .onPreferenceChange(FrameKey.self) { frames = $0 }
+        .overlay { bubbleOverlay.allowsHitTesting(false) }
+        .overlay { handOverlay.allowsHitTesting(false) }
+        .overlay { if showWin { solvedBanner } }
         .navigationTitle(model.level.id)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItemGroup(placement: .bottomBar) {
-                Button { model.undo() } label: { Label("Undo", systemImage: "arrow.uturn.backward") }
-                    .disabled(model.history.isEmpty)
+                if model.features.undo {
+                    Button { model.undo() } label: { Label("Undo", systemImage: "arrow.uturn.backward") }
+                        .disabled(model.history.isEmpty)
+                }
                 Spacer()
-                Button { model.checkMistakes() } label: { Label("Check", systemImage: "checkmark.circle") }
+                if model.features.check {
+                    Button { model.checkMistakes() } label: { Label("Check", systemImage: "checkmark.circle") }
+                }
                 Spacer()
-                Button { model.askHint() } label: { Label("Hint", systemImage: "questionmark.circle") }
+                if model.features.hintButton {
+                    Button {
+                        pulseHint = false
+                        model.askHint()
+                    } label: {
+                        Label("Hint", systemImage: pulseHint ? "questionmark.circle.fill" : "questionmark.circle")
+                    }
+                    .symbolEffect(.pulse, options: .repeating, isActive: pulseHint && !reduceMotion)
+                }
             }
         }
-        .overlay {
-            if model.isSolved { solvedBanner }
+        .sensoryFeedback(trigger: model.feedback) { _, new in
+            guard let new else { return nil }
+            return new.good ? .impact(weight: .light) : .warning
+        }
+        .sensoryFeedback(.success, trigger: showWin) { _, new in new }
+        .onAppear {
+            model.start()
+            if model.isSolved { showWin = true }
+        }
+        .task(id: model.moveCount) { await idleTimer() }
+        .task(id: model.bubble?.id) {
+            guard let b = model.bubble else { return }
+            try? await Task.sleep(for: .seconds(1.5))
+            if !Task.isCancelled { model.clearBubble(b.id) }
         }
         .onChange(of: model.isSolved) { _, solved in
-            if solved { store.markCompleted(model.level.id) }
+            guard solved else { showWin = false; return }
+            store.markCompleted(model.level.id)
+            model.celebrate()
+            Task {
+                // Let the windows light up first.
+                try? await Task.sleep(for: .seconds(reduceMotion ? 0.2 : 1.2))
+                showWin = true
+            }
+        }
+    }
+
+    /// Cells shrink with the screen and the grid (4×5 on a 375pt iPhone SE), never below the 44pt touch target.
+    private func cellSize(_ size: CGSize) -> CGFloat {
+        let g = model.puzzle.grid
+        let byWidth = (size.width - 32 - 16 - 6 * CGFloat(g.cols - 1)) / CGFloat(g.cols)
+        let byHeight = (size.height * 0.42 - 16 - 6 * CGFloat(g.rows - 1)) / CGFloat(g.rows)
+        return max(44, min(84, byWidth, byHeight))
+    }
+
+    private func idleTimer() async {
+        pulseHint = false
+        switch model.features.autoHint {
+        case .none:
+            return
+        case .pulse(let s):
+            try? await Task.sleep(for: .seconds(s))
+            if !Task.isCancelled && !model.isSolved { pulseHint = true }
+        case .show(let s):
+            try? await Task.sleep(for: .seconds(s))
+            if !Task.isCancelled { model.showAutoHint() }
+        }
+    }
+
+    private func frameKey(_ r: Int) -> String { model.unit(of: r).map { "u\($0)" } ?? "r\(r)" }
+
+    @ViewBuilder private var bubbleOverlay: some View {
+        if let b = model.bubble, let f = frames[frameKey(b.resident)] {
+            Text(b.text)
+                .font(.callout.weight(.medium))
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .background(Capsule().fill(.background).shadow(radius: 3))
+                .fixedSize()
+                .position(x: min(max(f.midX, 90), max(frames.values.map(\.maxX).max() ?? f.midX, 90) - 10), y: max(f.minY - 18, 14))
+                .transition(.opacity)
+                .accessibilityHidden(true)
+        }
+    }
+
+    @ViewBuilder private var handOverlay: some View {
+        if let p = model.guide, !model.isSolved, let to = frames["u\(p.unit)"] {
+            let from = frames["r\(p.resident)"] ?? to
+            let hand = Image(systemName: "hand.point.up.left.fill")
+                .font(.system(size: 34))
+                .foregroundStyle(.primary.opacity(0.85))
+            if reduceMotion {
+                hand.position(x: to.midX + 12, y: to.midY + 18)
+            } else {
+                TimelineView(.animation) { tl in
+                    // 4.5 s loop: rest on the resident, glide to the unit, fade.
+                    let t = tl.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 4.5)
+                    let k = min(max((t - 0.5) / 1.5, 0), 1)
+                    let e = k * k * (3 - 2 * k)
+                    hand
+                        .opacity(t < 2.8 ? 1 : 0)
+                        .position(x: from.midX + (to.midX - from.midX) * e + 12,
+                                  y: from.midY + (to.midY - from.midY) * e + 18)
+                }
+            }
         }
     }
 
@@ -69,15 +190,24 @@ struct GameView: View {
     }
 }
 
-enum Palette {
-    static let colors: [Color] = [.orange, .teal, .purple, .pink, .indigo, .green, .brown, .blue, .red, .mint, .cyan, .yellow]
-    static func color(for id: String) -> Color {
-        colors[id.unicodeScalars.reduce(0) { ($0 &* 31 &+ Int($1.value)) & 0xFFFF } % colors.count]
+struct HintBanner: View {
+    let text: [String]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            ForEach(text, id: \.self) { Text($0) }
+        }
+        .font(.callout)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .background(RoundedRectangle(cornerRadius: 12).fill(Color.yellow.opacity(0.2)))
+        .accessibilityElement(children: .combine)
     }
 }
 
 struct BuildingView: View {
     @ObservedObject var model: GameModel
+    let cell: CGFloat
 
     var body: some View {
         let g = model.puzzle.grid
@@ -85,33 +215,44 @@ struct BuildingView: View {
             ForEach(Array((1...g.rows).reversed()), id: \.self) { floor in
                 HStack(spacing: 6) {
                     ForEach(1...g.cols, id: \.self) { unit in
-                        UnitCell(model: model, index: g.index(floor: floor, unit: unit))
+                        UnitCell(model: model, index: g.index(floor: floor, unit: unit), size: cell)
                     }
                 }
             }
         }
         .padding(8)
         .background(RoundedRectangle(cornerRadius: 12).fill(Color.brown.opacity(0.15)))
+        .overlay {
+            if model.features.special {
+                RoundedRectangle(cornerRadius: 12).stroke(Color.yellow, lineWidth: 3)
+            }
+        }
     }
 }
 
 struct UnitCell: View {
     @ObservedObject var model: GameModel
     let index: Int
+    let size: CGFloat
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let r = model.occupant(index)
         let lit = model.hint?.unit == index
+        let solved = model.isSolved
         ZStack {
             RoundedRectangle(cornerRadius: 8)
-                .fill(lit ? Color.yellow.opacity(0.5) : Color(.secondarySystemBackground))
+                .fill(solved ? Color.yellow.opacity(0.55) : lit ? Color.yellow.opacity(0.45) : Color(.secondarySystemBackground))
+                // Windows light up one after another when everyone is happy.
+                .animation(reduceMotion ? nil : .easeIn(duration: 0.3).delay(solved ? Double(index) * 0.07 : 0), value: solved)
             if let r {
-                ResidentBadge(model: model, resident: r)
+                ResidentBadge(model: model, resident: r, size: size * 0.58)
             } else {
                 Text(model.puzzle.grid.label(index)).font(.caption2).foregroundStyle(.secondary)
             }
         }
-        .frame(width: 68, height: 68)
+        .frame(width: size, height: size)
+        .reportFrame("u\(index)")
         .contentShape(Rectangle())
         .onTapGesture { model.tapUnit(index) }
         .dropDestination(for: String.self) { items, _ in
@@ -120,31 +261,55 @@ struct UnitCell: View {
             return true
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Unit \(model.puzzle.grid.label(index)), \(r.map { model.name($0) } ?? "empty")")
+        .accessibilityLabel("Unit \(model.puzzle.grid.label(index)), \(r.map { "\(model.name($0)), \(moodWord(model.mood($0)))" } ?? "empty")")
         .accessibilityAddTraits(.isButton)
+        .accessibilityAction(named: "Send back to tray") {
+            if let r, !model.isGiven(r) { model.remove(r) }
+        }
+    }
+}
+
+func moodWord(_ m: Mood) -> String {
+    switch m {
+    case .happy: return "happy"
+    case .upset: return "unhappy"
+    case .idle: return "settled"
+    case .waiting: return "waiting"
     }
 }
 
 struct ResidentBadge: View {
     @ObservedObject var model: GameModel
     let resident: Int
+    let size: CGFloat
 
     var body: some View {
-        let id = model.puzzle.residentIDs[resident]
+        let id = model.id(resident)
         let ring: Color = model.mistakes.contains(resident) ? .red
             : (model.hint?.residents.contains(resident) ?? false) ? .yellow
             : model.selected == resident ? .accentColor : .clear
         VStack(spacing: 2) {
             ZStack {
-                Circle().fill(Palette.color(for: id))
-                Text(String(model.name(resident).prefix(1))).font(.headline).foregroundStyle(.white)
+                Circle().fill(Cast.color(id))
+                FaceView(mood: model.mood(resident)).frame(width: size * 0.62, height: size * 0.62)
+                if let s = Cast.symbol(id) {
+                    Image(systemName: s)
+                        .font(.system(size: size * 0.22, weight: .bold))
+                        .foregroundStyle(.white)
+                        .padding(3)
+                        .background(Circle().fill(.black.opacity(0.3)))
+                        .offset(x: size * 0.38, y: size * 0.34)
+                }
                 if model.isGiven(resident) {
-                    Image(systemName: "lock.fill").font(.system(size: 9)).foregroundStyle(.white).offset(x: 14, y: -14)
+                    Image(systemName: "lock.fill")
+                        .font(.system(size: max(8, size * 0.2)))
+                        .foregroundStyle(.white)
+                        .offset(x: size * 0.36, y: -size * 0.36)
                 }
             }
-            .frame(width: 40, height: 40)
+            .frame(width: size, height: size)
             .overlay(Circle().stroke(ring, lineWidth: 3))
-            Text(model.name(resident)).font(.caption2).lineLimit(1)
+            Text(model.name(resident)).font(.caption2).lineLimit(1).minimumScaleFactor(0.7)
         }
         .draggable(id)
     }
@@ -152,21 +317,35 @@ struct ResidentBadge: View {
 
 struct TrayView: View {
     @ObservedObject var model: GameModel
+    let cell: CGFloat
 
     var body: some View {
+        let returning = model.selectedOnBuilding
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 14) {
                 ForEach(model.tray, id: \.self) { r in
-                    ResidentBadge(model: model, resident: r)
+                    ResidentBadge(model: model, resident: r, size: min(cell, 64) * 0.62)
                         .frame(minWidth: 44, minHeight: 44)
+                        .reportFrame("r\(r)")
                         .onTapGesture { model.tapResident(r) }
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel("\(model.name(r)), waiting")
                         .accessibilityAddTraits(.isButton)
                 }
+                if let r = returning {
+                    Text("Tap here to send \(model.name(r)) back")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
             }
-            .padding(.horizontal, 4)
-            .frame(minHeight: 64)
+            .padding(.horizontal, 8)
+            .frame(minHeight: min(cell, 64) + 24)
         }
+        .frame(maxWidth: .infinity)
+        .background(RoundedRectangle(cornerRadius: 12).fill(returning != nil ? Color.accentColor.opacity(0.08) : .clear))
         .background(RoundedRectangle(cornerRadius: 12).stroke(Color.secondary.opacity(0.3)))
+        .contentShape(Rectangle())
+        .onTapGesture { model.returnSelected() }
         .dropDestination(for: String.self) { items, _ in
             guard let id = items.first, let r = model.puzzle.residentIndex(id) else { return false }
             model.remove(r)
@@ -182,8 +361,10 @@ struct RulesView: View {
         let status = model.ruleStatus
         VStack(alignment: .leading, spacing: 8) {
             ForEach(Array(model.level.rules.enumerated()), id: \.offset) { i, rule in
+                // With someone selected, their rules stay bright and the rest fade.
+                let faded = model.selected.map { !model.involves(rule, $0) } ?? false
                 HStack(spacing: 8) {
-                    Circle().fill(Palette.color(for: rule.subject)).frame(width: 20, height: 20)
+                    Circle().fill(Cast.color(rule.subject)).frame(width: 20, height: 20)
                     (Text(HintText.displayName(rule.subject) + ": ").bold()
                         + Text(HintText.ruleCard(rule, rows: model.puzzle.grid.rows)))
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -192,6 +373,8 @@ struct RulesView: View {
                 .padding(10)
                 .background(RoundedRectangle(cornerRadius: 10)
                     .fill(model.hint?.rule == i ? Color.yellow.opacity(0.35) : Color(.secondarySystemBackground)))
+                .opacity(faded ? 0.4 : 1)
+                .accessibilityElement(children: .combine)
             }
         }
     }

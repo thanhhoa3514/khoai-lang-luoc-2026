@@ -42,6 +42,17 @@ final class SolverTests: XCTestCase {
         XCTAssertEqual(HintText.ruleCard(Rule(type: .COLUMN, subject: "a", column: 2), rows: 3), "I live in the 2nd unit from the left.")
     }
 
+    func testWording() {
+        XCTAssertEqual([1, 2, 3, 4, 11, 12, 13, 21, 22, 101, 111].map(HintText.ordinal),
+                       ["1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "22nd", "101st", "111th"])
+        XCTAssertEqual(HintText.ruleCard(Rule(type: .ATTR_ADJ, subject: "mabel", attr: "pet"), rows: 3), "I want a pet owner next to me.")
+        XCTAssertEqual(HintText.ruleCard(Rule(type: .ATTR_ADJ, subject: "felix", attr: "musician"), rows: 3), "I want a musician next to me.")
+        XCTAssertEqual(HintText.ruleCard(Rule(type: .ATTR_NOT_ADJ, subject: "nora", attr: "musician"), rows: 3), "No musicians next to me.")
+        XCTAssertEqual(HintText.ruleCard(Rule(type: .ATTR_SAME_FLOOR, subject: "bea", attr: "dog"), rows: 3), "I want another dog owner on my floor.")
+        XCTAssertEqual(HintText.ruleSentence(Rule(type: .ATTR_ADJ, subject: "x", attr: "artist"), rows: 3), "X wants an artist next door.")
+        XCTAssertEqual(HintText.ruleCard(Rule(type: .COLUMN, subject: "a", column: 1), rows: 3), "I live in the 1st unit from the left.")
+    }
+
     func testRemovingARuleBreaksUniqueness() throws {
         var l = tiny
         l.rules.removeLast()
