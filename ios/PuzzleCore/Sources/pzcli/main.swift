@@ -1,6 +1,7 @@
 import Foundation
 import PuzzleCore
 
+// pzcli generate ... [--speakers a,b] [--signature END:priya,DIRECT_BELOW:june:mabel] [--rule-attrs pet,musician]
 // pzcli generate --id L6 --grid 2x3 --residents mabel,june,dex --givens 1 --rules ADJ,NOT_ADJ --require NOT_ADJ --tmax T2 [--exact] [--attr mabel=cat] [--score 20-35] [--seed 1] [--tries 2000]
 // pzcli validate pack.json
 // pzcli explain pack.json L6
@@ -23,6 +24,28 @@ func ruleType(_ s: String) -> RuleType {
     guard let t = RuleType(rawValue: s) else { fail("bad rule \(s)") }
     return t
 }
+/// --signature TYPE:subject[:object|attr|not|column]; several separated by ","
+func signature() -> [Rule]? {
+    let items = list("signature")
+    guard !items.isEmpty else { return nil }
+    return items.map { s in
+        let p = s.split(separator: ":").map(String.init)
+        guard p.count >= 2 else { fail("bad signature \(s)") }
+        let t = ruleType(p[0])
+        var r = Rule(type: t, subject: p[1])
+        if p.count > 2 {
+            switch t {
+            case .ATTR_ADJ, .ATTR_NOT_ADJ, .ATTR_SAME_FLOOR: r.attr = p[2]
+            case .END: r.negate = p[2] == "not"
+            case .COLUMN: r.column = Int(p[2])
+            case .FLOOR: r.floor = Int(p[2])
+            default: r.object = p[2]
+            }
+        }
+        return r
+    }
+}
+func optionalList(_ name: String) -> [String]? { option(name) == nil ? nil : list(name) }
 func technique(_ s: String) -> Technique {
     guard let t = Technique(rawValue: Int(s.dropFirst()) ?? 0) else { fail("bad technique \(s)") }
     return t
@@ -53,7 +76,9 @@ case "generate":
         ruleTypes: list("rules").map(ruleType),
         required: list("require").map(ruleType),
         tmax: technique(option("tmax") ?? "T4"), exactTmax: args.contains("--exact"),
-        scoreMin: score?.first, scoreMax: score?.last, maxRules: Int(option("max-rules") ?? "200") ?? 200)
+        scoreMin: score?.first, scoreMax: score?.last, maxRules: Int(option("max-rules") ?? "200") ?? 200,
+        speakers: optionalList("speakers"), signature: signature(), ruleAttrs: optionalList("rule-attrs"),
+        ruleBudget: option("rule-budget").flatMap { Int($0) }, maxT4Steps: option("max-t4").flatMap { Int($0) })
     guard let level = Generator.search(c, seed: UInt64(option("seed") ?? "1") ?? 1, tries: Int(option("tries") ?? "2000") ?? 2000) else {
         fail("no level found for \(id)")
     }

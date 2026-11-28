@@ -9,7 +9,7 @@ enum Mood: Hashable {
     case upset
 }
 
-/// The 12 named residents (design/04). Generated extras fall back to a palette colour and no lines.
+/// The 12 named residents and the extras used from L41 (design/04). Unknown ids fall back to a palette colour and no lines.
 enum Cast {
     enum Line: Hashable { case happy, upset, waiting, win }
 
@@ -34,7 +34,28 @@ enum Cast {
         "walt": Member(color: hex(0x2F3E75), symbol: "star.fill", lines: [.happy: "Clear view of Jupiter!", .upset: "Leaves on my telescope!", .waiting: "Up high, please.", .win: "Stars are out!"]),
         "felix": Member(color: hex(0x7B4FC9), symbol: "headphones", lines: [.happy: "Let's jam tonight!", .upset: "Where's the music?", .waiting: "Party floor?", .win: "Everybody dance!"]),
         "bea": Member(color: hex(0xC8962A), symbol: "pawprint.fill", lines: [.happy: "Biscuit has friends!", .upset: "Biscuit is lonely.", .waiting: "Dogs allowed, right?", .win: "Walkies for everyone!"]),
+        // Extras from L41 (design/04 §4): name and icon, no lines.
+        "kai": Member(color: hex(0x6D8B3A), symbol: "tennisball.fill", lines: [:]),
+        "ada": Member(color: hex(0xB0508A), symbol: "guitars.fill", lines: [:]),
+        "ben": Member(color: hex(0xA65E2E), symbol: "frying.pan.fill", lines: [:]),
+        "cleo": Member(color: hex(0x5C6B7A), symbol: "fish.fill", lines: [:]),
+        "omar": Member(color: hex(0x2E7D6B), symbol: "stethoscope", lines: [:]),
+        "ivy": Member(color: hex(0x7A9E3B), symbol: "camera.macro", lines: [:]),
+        "lena": Member(color: hex(0x8A5A44), symbol: "books.vertical.fill", lines: [:]),
+        "sam": Member(color: hex(0xD0603A), symbol: "figure.run", lines: [:]),
     ]
+
+    /// Icons for attributes that rules can name. `pet` has none: the cat or dog icon already says it.
+    static func attrSymbol(_ attr: String) -> String? {
+        switch attr {
+        case "cat": return "cat.fill"
+        case "dog": return "dog.fill"
+        case "musician": return "music.mic"
+        case "chef": return "fork.knife"
+        case "nurse": return "cross.case.fill"
+        default: return nil
+        }
+    }
 
     static func color(_ id: String) -> Color { members[id]?.color ?? Palette.color(for: id) }
     static func symbol(_ id: String) -> String? { members[id]?.symbol }

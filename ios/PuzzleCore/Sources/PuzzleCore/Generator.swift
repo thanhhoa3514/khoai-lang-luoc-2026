@@ -17,18 +17,42 @@ public struct GeneratorConfig: Codable, Hashable, Sendable {
     public var scoreMin: Double?
     public var scoreMax: Double?
     public var maxRules: Int
+    /// Residents allowed to say rules (design/04 §0: someone can live in a unit before they speak). nil = everyone.
+    public var speakers: [String]?
+    /// Exact rules that must be in the level and must be needed to solve it (the taught rule, design/01 §4 rule 1).
+    /// Unset fields match anything, so `Rule(type: .COLUMN, subject: "walt")` takes whichever column Walt gets.
+    public var signature: [Rule]?
+    /// Attributes `ATTR_*` rules may name (at most 2 groups per level, design/01 §2). nil = all.
+    public var ruleAttrs: [String]?
+    /// Most rules the finished level may show (text budget, design/01 §5.2 #7). nil = no limit.
+    public var ruleBudget: Int?
+    /// Most supposition (T4) steps; design/01 §5.1 allows one per level up to L300. nil = no limit.
+    public var maxT4Steps: Int?
 
     public init(id: String, rows: Int, cols: Int, residents: [String], attrs: [String: [String]] = [:], givens: Int,
                 ruleTypes: [RuleType], required: [RuleType] = [], tmax: Technique, exactTmax: Bool = false,
-                scoreMin: Double? = nil, scoreMax: Double? = nil, maxRules: Int = 200) {
+                scoreMin: Double? = nil, scoreMax: Double? = nil, maxRules: Int = 200,
+                speakers: [String]? = nil, signature: [Rule]? = nil, ruleAttrs: [String]? = nil,
+                ruleBudget: Int? = nil, maxT4Steps: Int? = nil) {
         self.id = id; self.rows = rows; self.cols = cols; self.residents = residents; self.attrs = attrs
         self.givens = givens; self.ruleTypes = ruleTypes; self.required = required; self.tmax = tmax
         self.exactTmax = exactTmax; self.scoreMin = scoreMin; self.scoreMax = scoreMax; self.maxRules = maxRules
+        self.speakers = speakers; self.signature = signature; self.ruleAttrs = ruleAttrs
+        self.ruleBudget = ruleBudget; self.maxT4Steps = maxT4Steps
+    }
+
+    /// Whether a concrete rule fits a signature pattern.
+    static func matches(_ r: Rule, _ p: Rule) -> Bool {
+        r.type == p.type && r.subject == p.subject
+            && (p.object == nil || r.object == p.object) && (p.attr == nil || r.attr == p.attr)
+            && (p.floor == nil || r.floor == p.floor) && (p.column == nil || r.column == p.column)
+            && (p.negate ?? false) == (r.negate ?? false)
     }
 }
 
 public enum Generator {
-    public static let version = "0.1.0"
+    /// 0.2.0: speakers, signature rules, rules ordered by first use.
+    public static let version = "0.2.0"
 
     /// Tries seeds from `seed` upward; returns the first level that passes.
     public static func search(_ c: GeneratorConfig, seed: UInt64, tries: Int) -> Level? {
@@ -53,7 +77,7 @@ public enum Generator {
         guard let skeleton = try? Puzzle(base) else { return nil }
         guard let full = skeleton.state(placements: Dictionary(uniqueKeysWithValues: solution.enumerated().map { ($0.offset, $0.element) })) else { return nil }
         let index = Dictionary(uniqueKeysWithValues: ids.enumerated().map { ($0.element, $0.offset) })
-        let allAttrs = Array(Set(residents.flatMap(\.attrs))).sorted()
+        let allAttrs = Array(Set(residents.flatMap(\.attrs))).filter { c.ruleAttrs?.contains($0) ?? true }.sorted()
 
         func holds(_ r: Rule) -> Bool {
             guard let cs = try? CRule.compile(r, source: 0, grid: grid, index: index, attrs: residents.map(\.attrs)) else { return false }
@@ -62,7 +86,7 @@ public enum Generator {
 
         var pool: [Rule] = []
         let types = Set(c.ruleTypes)
-        for a in ids {
+        for a in ids where c.speakers?.contains(a) ?? true {
             let u = solution[index[a]!]
             if types.contains(.FLOOR), c.rows > 1 { pool.append(Rule(type: .FLOOR, subject: a, floor: grid.floor(of: u))) }
             if types.contains(.COLUMN), c.cols > 1 { pool.append(Rule(type: .COLUMN, subject: a, column: grid.unit(of: u))) }
@@ -90,7 +114,11 @@ public enum Generator {
         rng.shuffle(&pool)
         // Taught rule types go first so each appears at least once.
         var front: [Rule] = []
-        for t in c.required {
+        for p in c.signature ?? [] {
+            guard let i = pool.firstIndex(where: { GeneratorConfig.matches($0, p) }) else { return nil }
+            front.append(pool.remove(at: i))
+        }
+        for t in c.required where !front.contains(where: { $0.type == t }) {
             guard let i = pool.firstIndex(where: { $0.type == t }) else { return nil }
             front.append(pool.remove(at: i))
         }
@@ -144,7 +172,8 @@ public enum Generator {
         while i >= 0 {
             let r = rules[i]
             let lastOfType = c.required.contains(r.type) && rules.filter { $0.type == r.type }.count == 1
-            if !lastOfType {
+            let signed = (c.signature ?? []).contains { GeneratorConfig.matches(r, $0) }
+            if !lastOfType && !signed {
                 var trial = rules
                 trial.remove(at: i)
                 if unique(trial) && solvable(trial) { rules = trial }
@@ -152,12 +181,32 @@ public enum Generator {
             i -= 1
         }
 
+        if let b = c.ruleBudget, rules.count > b { return nil }
+        // The taught rule must be the key: without it (or without its whole type) the level no longer works.
+        for (i, r) in rules.enumerated() where (c.signature ?? []).contains(where: { GeneratorConfig.matches(r, $0) }) {
+            var trial = rules
+            trial.remove(at: i)
+            if unique(trial) && solvable(trial) { return nil }
+        }
+        for t in c.required {
+            let trial = rules.filter { $0.type != t }
+            if unique(trial) && solvable(trial) { return nil }
+        }
+        // Show rules in the order the solver first uses them, so the top card is always a usable start (design/01 §5.2 #6).
+        var ordered = base
+        ordered.rules = rules
+        guard let first = try? Puzzle(ordered) else { return nil }
+        let steps = Solver(first).solve(maxTechnique: c.tmax).steps
+        func firstUse(_ i: Int) -> Int { steps.firstIndex { $0.rule == i } ?? steps.count }
+        rules = rules.indices.sorted { (firstUse($0), $0) < (firstUse($1), $1) }.map { rules[$0] }
+
         var level = base
         level.rules = rules
         guard let puzzle = try? Puzzle(level) else { return nil }
         let result = Solver(puzzle).solve(maxTechnique: c.tmax)
         guard let sol = result.solution, sol == solution else { return nil }
         if c.exactTmax && result.tmax != c.tmax { return nil }
+        if let m = c.maxT4Steps, result.steps.filter({ $0.technique == .t4 }).count > m { return nil }
         let d = Difficulty(steps: result.steps, grid: grid)
         if let lo = c.scoreMin, d.score < lo { return nil }
         if let hi = c.scoreMax, d.score > hi { return nil }

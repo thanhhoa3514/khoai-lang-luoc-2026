@@ -1,6 +1,4 @@
 {
-  "pack_key": "curated-001",
-  "version": 1,
   "levels": [
     {
       "difficulty": {
@@ -779,6 +777,7120 @@
         }
       ],
       "solution_hash": "sha256:f32d5e00ac2fb24d1f4f3eef25b79c43dec4bc21f5e14af13754436888228caa"
+    },
+    {
+      "difficulty": {
+        "by_technique": {
+          "T1": 5,
+          "T2": 0,
+          "T3": 0,
+          "T4": 0
+        },
+        "score": 8,
+        "steps": 5,
+        "tmax": "T1"
+      },
+      "generator_version": "0.2.0",
+      "givens": [
+        {
+          "at": [
+            2,
+            1
+          ],
+          "resident": "boris"
+        },
+        {
+          "at": [
+            1,
+            1
+          ],
+          "resident": "june"
+        }
+      ],
+      "grid": [
+        2,
+        3
+      ],
+      "id": "L11",
+      "residents": [
+        {
+          "attrs": [],
+          "id": "boris"
+        },
+        {
+          "attrs": [],
+          "id": "dex"
+        },
+        {
+          "attrs": [],
+          "id": "june"
+        },
+        {
+          "attrs": [],
+          "id": "mabel"
+        },
+        {
+          "attrs": [],
+          "id": "nora"
+        },
+        {
+          "attrs": [],
+          "id": "priya"
+        }
+      ],
+      "rules": [
+        {
+          "negate": false,
+          "subject": "priya",
+          "type": "END"
+        },
+        {
+          "floor": 2,
+          "subject": "priya",
+          "type": "FLOOR"
+        },
+        {
+          "object": "priya",
+          "subject": "mabel",
+          "type": "ADJ"
+        },
+        {
+          "negate": true,
+          "subject": "dex",
+          "type": "END"
+        }
+      ],
+      "seed": 11196,
+      "solution_hash": "sha256:8154ad82397a65b6e824b091f3be65d471784997084a9aecf72efc90c4ab7869"
+    },
+    {
+      "difficulty": {
+        "by_technique": {
+          "T1": 4,
+          "T2": 1,
+          "T3": 0,
+          "T4": 0
+        },
+        "score": 19,
+        "steps": 5,
+        "tmax": "T2"
+      },
+      "generator_version": "0.2.0",
+      "givens": [
+        {
+          "at": [
+            1,
+            3
+          ],
+          "resident": "boris"
+        },
+        {
+          "at": [
+            2,
+            1
+          ],
+          "resident": "dex"
+        }
+      ],
+      "grid": [
+        2,
+        3
+      ],
+      "id": "L12",
+      "residents": [
+        {
+          "attrs": [],
+          "id": "boris"
+        },
+        {
+          "attrs": [],
+          "id": "dex"
+        },
+        {
+          "attrs": [],
+          "id": "june"
+        },
+        {
+          "attrs": [],
+          "id": "mabel"
+        },
+        {
+          "attrs": [],
+          "id": "nora"
+        },
+        {
+          "attrs": [],
+          "id": "priya"
+        }
+      ],
+      "rules": [
+        {
+          "object": "boris",
+          "subject": "june",
+          "type": "ADJ"
+        },
+        {
+          "object": "priya",
+          "subject": "june",
+          "type": "NOT_ADJ"
+        },
+        {
+          "negate": true,
+          "subject": "nora",
+          "type": "END"
+        }
+      ],
+      "seed": 12291,
+      "solution_hash": "sha256:b061e4dc3aa9aa33c9343c2cd0ce74f27f1215147c8e447c1015fa4f593d564e"
+    },
+    {
+      "difficulty": {
+        "by_technique": {
+          "T1": 8,
+          "T2": 2,
+          "T3": 0,
+          "T4": 0
+        },
+        "score": 26,
+        "steps": 10,
+        "tmax": "T2"
+      },
+      "generator_version": "0.2.0",
+      "givens": [
+        {
+          "at": [
+            1,
+            3
+          ],
+          "resident": "gus"
+        },
+        {
+          "at": [
+            2,
+            3
+          ],
+          "resident": "priya"
+        }
+      ],
+      "grid": [
+        2,
+        4
+      ],
+      "id": "L13",
+      "residents": [
+        {
+          "attrs": [],
+          "id": "boris"
+        },
+        {
+          "attrs": [],
+          "id": "dex"
+        },
+        {
+          "attrs": [],
+          "id": "gus"
+        },
+        {
+          "attrs": [],
+          "id": "june"
+        },
+        {
+          "attrs": [],
+          "id": "mabel"
+        },
+        {
+          "attrs": [],
+          "id": "nora"
+        },
+        {
+          "attrs": [],
+          "id": "priya"
+        },
+        {
+          "attrs": [],
+          "id": "rosa"
+        }
+      ],
+      "rules": [
+        {
+          "floor": 2,
+          "subject": "boris",
+          "type": "FLOOR"
+        },
+        {
+          "object": "priya",
+          "subject": "dex",
+          "type": "NOT_ADJ"
+        },
+        {
+          "negate": false,
+          "subject": "nora",
+          "type": "END"
+        },
+        {
+          "floor": 2,
+          "subject": "dex",
+          "type": "FLOOR"
+        },
+        {
+          "object": "rosa",
+          "subject": "dex",
+          "type": "ADJ"
+        },
+        {
+          "negate": false,
+          "subject": "mabel",
+          "type": "END"
+        },
+        {
+          "object": "june",
+          "subject": "nora",
+          "type": "ADJ"
+        }
+      ],
+      "seed": 13195,
+      "solution_hash": "sha256:db373e3661018e42b2a4baf61d3b55fd2512bfa635c1b84b220f38cf2440d3e3"
+    },
+    {
+      "difficulty": {
+        "by_technique": {
+          "T1": 4,
+          "T2": 0,
+          "T3": 0,
+          "T4": 0
+        },
+        "score": 7,
+        "steps": 4,
+        "tmax": "T1"
+      },
+      "generator_version": "0.2.0",
+      "givens": [
+        {
+          "at": [
+            2,
+            3
+          ],
+          "resident": "dex"
+        },
+        {
+          "at": [
+            1,
+            1
+          ],
+          "resident": "mabel"
+        }
+      ],
+      "grid": [
+        2,
+        3
+      ],
+      "id": "L14",
+      "residents": [
+        {
+          "attrs": [],
+          "id": "boris"
+        },
+        {
+          "attrs": [],
+          "id": "dex"
+        },
+        {
+          "attrs": [],
+          "id": "june"
+        },
+        {
+          "attrs": [],
+          "id": "mabel"
+        },
+        {
+          "attrs": [],
+          "id": "nora"
+        },
+        {
+          "attrs": [],
+          "id": "priya"
+        }
+      ],
+      "rules": [
+        {
+          "object": "dex",
+          "subject": "boris",
+          "type": "ADJ"
+        },
+        {
+          "floor": 2,
+          "subject": "priya",
+          "type": "FLOOR"
+        },
+        {
+          "object": "mabel",
+          "subject": "june",
+          "type": "NOT_ADJ"
+        }
+      ],
+      "seed": 14291,
+      "solution_hash": "sha256:2e5d1a9f2f318246cea7e2221cf8b442cfc26cc7654168345affe67b17513ce4"
+    },
+    {
+      "difficulty": {
+        "by_technique": {
+          "T1": 5,
+          "T2": 0,
+          "T3": 0,
+          "T4": 0
+        },
+        "score": 8,
+        "steps": 5,
+        "tmax": "T1"
+      },
+      "generator_version": "0.2.0",
+      "givens": [
+        {
+          "at": [
+            3,
+            1
+          ],
+          "resident": "dex"
+        }
+      ],
+      "grid": [
+        3,
+        2
+      ],
+      "id": "L15",
+      "residents": [
+        {
+          "attrs": [],
+          "id": "boris"
+        },
+        {
+          "attrs": [],
+          "id": "dex"
+        },
+        {
+          "attrs": [],
+          "id": "june"
+        },
+        {
+          "attrs": [],
+          "id": "mabel"
+        },
+        {
+          "attrs": [],
+          "id": "nora"
+        },
+        {
+          "attrs": [],
+          "id": "priya"
+        }
+      ],
+      "rules": [
+        {
+          "object": "boris",
+          "subject": "dex",
+          "type": "ADJ"
+        },
+        {
+          "object": "mabel",
+          "subject": "dex",
+          "type": "DIRECT_ABOVE"
+        },
+        {
+          "object": "mabel",
+          "subject": "june",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "object": "mabel",
+          "subject": "nora",
+          "type": "ADJ"
+        }
+      ],
+      "seed": 15024,
+      "solution_hash": "sha256:f023fcbc95ca7925e8cb77f9658903fe2f518939356a1447359c4e30dda5026b"
+    },
+    {
+      "difficulty": {
+        "by_technique": {
+          "T1": 5,
+          "T2": 1,
+          "T3": 0,
+          "T4": 0
+        },
+        "score": 20,
+        "steps": 6,
+        "tmax": "T2"
+      },
+      "generator_version": "0.2.0",
+      "givens": [
+        {
+          "at": [
+            2,
+            2
+          ],
+          "resident": "mabel"
+        }
+      ],
+      "grid": [
+        3,
+        2
+      ],
+      "id": "L16",
+      "residents": [
+        {
+          "attrs": [],
+          "id": "boris"
+        },
+        {
+          "attrs": [],
+          "id": "dex"
+        },
+        {
+          "attrs": [],
+          "id": "gus"
+        },
+        {
+          "attrs": [],
+          "id": "june"
+        },
+        {
+          "attrs": [],
+          "id": "mabel"
+        },
+        {
+          "attrs": [],
+          "id": "nora"
+        }
+      ],
+      "rules": [
+        {
+          "floor": 2,
+          "subject": "gus",
+          "type": "FLOOR"
+        },
+        {
+          "object": "gus",
+          "subject": "nora",
+          "type": "NOT_DIRECT_ABOVE"
+        },
+        {
+          "object": "boris",
+          "subject": "gus",
+          "type": "DIRECT_ABOVE"
+        },
+        {
+          "object": "boris",
+          "subject": "june",
+          "type": "ADJ"
+        }
+      ],
+      "seed": 16485,
+      "solution_hash": "sha256:9d9a986666c8e437653e817aeaf32d13ac86067b3a403bbd605d207cbb4d3cb0"
+    },
+    {
+      "difficulty": {
+        "by_technique": {
+          "T1": 9,
+          "T2": 1,
+          "T3": 0,
+          "T4": 0
+        },
+        "score": 25,
+        "steps": 10,
+        "tmax": "T2"
+      },
+      "generator_version": "0.2.0",
+      "givens": [
+        {
+          "at": [
+            2,
+            3
+          ],
+          "resident": "boris"
+        }
+      ],
+      "grid": [
+        2,
+        4
+      ],
+      "id": "L17",
+      "residents": [
+        {
+          "attrs": [],
+          "id": "boris"
+        },
+        {
+          "attrs": [],
+          "id": "dex"
+        },
+        {
+          "attrs": [],
+          "id": "gus"
+        },
+        {
+          "attrs": [],
+          "id": "june"
+        },
+        {
+          "attrs": [],
+          "id": "mabel"
+        },
+        {
+          "attrs": [],
+          "id": "nora"
+        },
+        {
+          "attrs": [],
+          "id": "priya"
+        },
+        {
+          "attrs": [],
+          "id": "rosa"
+        }
+      ],
+      "rules": [
+        {
+          "object": "boris",
+          "subject": "nora",
+          "type": "SAME_FLOOR"
+        },
+        {
+          "object": "priya",
+          "subject": "boris",
+          "type": "DIRECT_ABOVE"
+        },
+        {
+          "object": "gus",
+          "subject": "priya",
+          "type": "SAME_FLOOR"
+        },
+        {
+          "object": "priya",
+          "subject": "gus",
+          "type": "NOT_ADJ"
+        },
+        {
+          "object": "dex",
+          "subject": "gus",
+          "type": "ADJ"
+        },
+        {
+          "object": "gus",
+          "subject": "june",
+          "type": "DIRECT_ABOVE"
+        },
+        {
+          "object": "june",
+          "subject": "rosa",
+          "type": "SAME_FLOOR"
+        },
+        {
+          "object": "june",
+          "subject": "nora",
+          "type": "NOT_ADJ"
+        }
+      ],
+      "seed": 17485,
+      "solution_hash": "sha256:208a0f311181d14e43bda0720ec8f2511d86d0e83e3b864ea83adb1d548f4a18"
+    },
+    {
+      "difficulty": {
+        "by_technique": {
+          "T1": 8,
+          "T2": 2,
+          "T3": 0,
+          "T4": 0
+        },
+        "score": 26.5,
+        "steps": 10,
+        "tmax": "T2"
+      },
+      "generator_version": "0.2.0",
+      "givens": [
+        {
+          "at": [
+            2,
+            3
+          ],
+          "resident": "dex"
+        },
+        {
+          "at": [
+            3,
+            1
+          ],
+          "resident": "theo"
+        }
+      ],
+      "grid": [
+        3,
+        3
+      ],
+      "id": "L18",
+      "residents": [
+        {
+          "attrs": [],
+          "id": "boris"
+        },
+        {
+          "attrs": [],
+          "id": "dex"
+        },
+        {
+          "attrs": [],
+          "id": "gus"
+        },
+        {
+          "attrs": [],
+          "id": "june"
+        },
+        {
+          "attrs": [],
+          "id": "mabel"
+        },
+        {
+          "attrs": [],
+          "id": "nora"
+        },
+        {
+          "attrs": [],
+          "id": "priya"
+        },
+        {
+          "attrs": [],
+          "id": "rosa"
+        },
+        {
+          "attrs": [],
+          "id": "theo"
+        }
+      ],
+      "rules": [
+        {
+          "negate": false,
+          "subject": "boris",
+          "type": "END"
+        },
+        {
+          "floor": 1,
+          "subject": "gus",
+          "type": "FLOOR"
+        },
+        {
+          "object": "dex",
+          "subject": "rosa",
+          "type": "DIRECT_ABOVE"
+        },
+        {
+          "object": "theo",
+          "subject": "priya",
+          "type": "ADJ"
+        },
+        {
+          "object": "dex",
+          "subject": "mabel",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "object": "mabel",
+          "subject": "nora",
+          "type": "SAME_FLOOR"
+        },
+        {
+          "object": "gus",
+          "subject": "boris",
+          "type": "NOT_DIRECT_ABOVE"
+        }
+      ],
+      "seed": 18195,
+      "solution_hash": "sha256:87861c8a420e2cbf9642dba8079b1520f180dd9d4578b20925d97f3d56ab3552"
+    },
+    {
+      "difficulty": {
+        "by_technique": {
+          "T1": 10,
+          "T2": 2,
+          "T3": 0,
+          "T4": 0
+        },
+        "score": 28.5,
+        "steps": 12,
+        "tmax": "T2"
+      },
+      "generator_version": "0.2.0",
+      "givens": [
+        {
+          "at": [
+            2,
+            3
+          ],
+          "resident": "gus"
+        }
+      ],
+      "grid": [
+        3,
+        3
+      ],
+      "id": "L19",
+      "residents": [
+        {
+          "attrs": [],
+          "id": "boris"
+        },
+        {
+          "attrs": [],
+          "id": "dex"
+        },
+        {
+          "attrs": [],
+          "id": "gus"
+        },
+        {
+          "attrs": [],
+          "id": "june"
+        },
+        {
+          "attrs": [],
+          "id": "mabel"
+        },
+        {
+          "attrs": [],
+          "id": "nora"
+        },
+        {
+          "attrs": [],
+          "id": "priya"
+        },
+        {
+          "attrs": [],
+          "id": "rosa"
+        },
+        {
+          "attrs": [],
+          "id": "theo"
+        }
+      ],
+      "rules": [
+        {
+          "object": "gus",
+          "subject": "dex",
+          "type": "ADJ"
+        },
+        {
+          "object": "dex",
+          "subject": "priya",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "object": "nora",
+          "subject": "priya",
+          "type": "SAME_FLOOR"
+        },
+        {
+          "object": "rosa",
+          "subject": "dex",
+          "type": "ADJ"
+        },
+        {
+          "object": "boris",
+          "subject": "rosa",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "object": "boris",
+          "subject": "june",
+          "type": "NOT_ADJ"
+        },
+        {
+          "object": "june",
+          "subject": "rosa",
+          "type": "NOT_DIRECT_ABOVE"
+        },
+        {
+          "object": "theo",
+          "subject": "boris",
+          "type": "NOT_ADJ"
+        },
+        {
+          "object": "theo",
+          "subject": "mabel",
+          "type": "ADJ"
+        }
+      ],
+      "seed": 19388,
+      "solution_hash": "sha256:cd8b767ec014b103f6e8bd6da85bce7a743d9218f240f583a099c98efa684e22"
+    },
+    {
+      "difficulty": {
+        "by_technique": {
+          "T1": 5,
+          "T2": 0,
+          "T3": 0,
+          "T4": 0
+        },
+        "score": 8,
+        "steps": 5,
+        "tmax": "T1"
+      },
+      "generator_version": "0.2.0",
+      "givens": [
+        {
+          "at": [
+            1,
+            1
+          ],
+          "resident": "dex"
+        }
+      ],
+      "grid": [
+        2,
+        3
+      ],
+      "id": "L20",
+      "residents": [
+        {
+          "attrs": [],
+          "id": "boris"
+        },
+        {
+          "attrs": [],
+          "id": "dex"
+        },
+        {
+          "attrs": [],
+          "id": "june"
+        },
+        {
+          "attrs": [],
+          "id": "mabel"
+        },
+        {
+          "attrs": [],
+          "id": "nora"
+        },
+        {
+          "attrs": [],
+          "id": "priya"
+        }
+      ],
+      "rules": [
+        {
+          "object": "priya",
+          "subject": "dex",
+          "type": "ADJ"
+        },
+        {
+          "object": "dex",
+          "subject": "june",
+          "type": "SAME_FLOOR"
+        },
+        {
+          "object": "nora",
+          "subject": "june",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "object": "mabel",
+          "subject": "nora",
+          "type": "ADJ"
+        }
+      ],
+      "seed": 20388,
+      "solution_hash": "sha256:4e1fc827031f2d7cda72d49ed9b14a9ab4b28b44c1f23f531c3c330b23ba4d36"
+    },
+    {
+      "difficulty": {
+        "by_technique": {
+          "T1": 9,
+          "T2": 0,
+          "T3": 0,
+          "T4": 0
+        },
+        "score": 13.5,
+        "steps": 9,
+        "tmax": "T1"
+      },
+      "generator_version": "0.2.0",
+      "givens": [
+        {
+          "at": [
+            1,
+            1
+          ],
+          "resident": "priya"
+        },
+        {
+          "at": [
+            2,
+            3
+          ],
+          "resident": "rosa"
+        }
+      ],
+      "grid": [
+        3,
+        3
+      ],
+      "id": "L21",
+      "residents": [
+        {
+          "attrs": [],
+          "id": "boris"
+        },
+        {
+          "attrs": [],
+          "id": "dex"
+        },
+        {
+          "attrs": [],
+          "id": "gus"
+        },
+        {
+          "attrs": [],
+          "id": "june"
+        },
+        {
+          "attrs": [],
+          "id": "mabel"
+        },
+        {
+          "attrs": [],
+          "id": "nora"
+        },
+        {
+          "attrs": [],
+          "id": "priya"
+        },
+        {
+          "attrs": [],
+          "id": "rosa"
+        },
+        {
+          "attrs": [],
+          "id": "theo"
+        }
+      ],
+      "rules": [
+        {
+          "negate": false,
+          "subject": "june",
+          "type": "END"
+        },
+        {
+          "object": "june",
+          "subject": "priya",
+          "type": "SAME_FLOOR"
+        },
+        {
+          "object": "dex",
+          "subject": "june",
+          "type": "ADJ"
+        },
+        {
+          "object": "dex",
+          "subject": "mabel",
+          "type": "DIRECT_ABOVE"
+        },
+        {
+          "object": "mabel",
+          "subject": "gus",
+          "type": "ADJ"
+        },
+        {
+          "object": "gus",
+          "subject": "boris",
+          "type": "NOT_DIRECT_ABOVE"
+        },
+        {
+          "negate": false,
+          "subject": "boris",
+          "type": "END"
+        },
+        {
+          "object": "nora",
+          "subject": "boris",
+          "type": "NOT_ADJ"
+        }
+      ],
+      "seed": 21485,
+      "solution_hash": "sha256:b542825d1c9bab3ba613aa1ee1c07b5501c5e5432eddb421a010539df7c5cec1"
+    },
+    {
+      "difficulty": {
+        "by_technique": {
+          "T1": 12,
+          "T2": 1,
+          "T3": 0,
+          "T4": 0
+        },
+        "score": 28.5,
+        "steps": 13,
+        "tmax": "T2"
+      },
+      "generator_version": "0.2.0",
+      "givens": [
+        {
+          "at": [
+            3,
+            1
+          ],
+          "resident": "june"
+        }
+      ],
+      "grid": [
+        3,
+        3
+      ],
+      "id": "L22",
+      "residents": [
+        {
+          "attrs": [],
+          "id": "boris"
+        },
+        {
+          "attrs": [],
+          "id": "dex"
+        },
+        {
+          "attrs": [],
+          "id": "gus"
+        },
+        {
+          "attrs": [],
+          "id": "june"
+        },
+        {
+          "attrs": [],
+          "id": "mabel"
+        },
+        {
+          "attrs": [],
+          "id": "nora"
+        },
+        {
+          "attrs": [],
+          "id": "priya"
+        },
+        {
+          "attrs": [],
+          "id": "rosa"
+        },
+        {
+          "attrs": [],
+          "id": "theo"
+        }
+      ],
+      "rules": [
+        {
+          "floor": 3,
+          "subject": "priya",
+          "type": "FLOOR"
+        },
+        {
+          "object": "june",
+          "subject": "dex",
+          "type": "NOT_ADJ"
+        },
+        {
+          "object": "priya",
+          "subject": "june",
+          "type": "NOT_ADJ"
+        },
+        {
+          "object": "june",
+          "subject": "nora",
+          "type": "DIFF_FLOOR"
+        },
+        {
+          "object": "theo",
+          "subject": "june",
+          "type": "DIRECT_ABOVE"
+        },
+        {
+          "object": "dex",
+          "subject": "theo",
+          "type": "DIFF_FLOOR"
+        },
+        {
+          "object": "theo",
+          "subject": "mabel",
+          "type": "ADJ"
+        },
+        {
+          "object": "gus",
+          "subject": "theo",
+          "type": "DIRECT_ABOVE"
+        },
+        {
+          "object": "dex",
+          "subject": "mabel",
+          "type": "NOT_DIRECT_ABOVE"
+        },
+        {
+          "object": "dex",
+          "subject": "rosa",
+          "type": "NOT_DIRECT_ABOVE"
+        },
+        {
+          "object": "mabel",
+          "subject": "nora",
+          "type": "DIFF_FLOOR"
+        }
+      ],
+      "seed": 22002,
+      "solution_hash": "sha256:bfbe977564ef17d540bb875c0c9432244ac216cbcffc86bd0e12291a7ab4be54"
+    },
+    {
+      "difficulty": {
+        "by_technique": {
+          "T1": 10,
+          "T2": 2,
+          "T3": 0,
+          "T4": 0
+        },
+        "score": 28,
+        "steps": 12,
+        "tmax": "T2"
+      },
+      "generator_version": "0.2.0",
+      "givens": [
+        {
+          "at": [
+            1,
+            1
+          ],
+          "resident": "priya"
+        }
+      ],
+      "grid": [
+        2,
+        4
+      ],
+      "id": "L23",
+      "residents": [
+        {
+          "attrs": [],
+          "id": "boris"
+        },
+        {
+          "attrs": [],
+          "id": "dex"
+        },
+        {
+          "attrs": [],
+          "id": "gus"
+        },
+        {
+          "attrs": [],
+          "id": "june"
+        },
+        {
+          "attrs": [],
+          "id": "mabel"
+        },
+        {
+          "attrs": [],
+          "id": "nora"
+        },
+        {
+          "attrs": [],
+          "id": "priya"
+        },
+        {
+          "attrs": [],
+          "id": "rosa"
+        }
+      ],
+      "rules": [
+        {
+          "object": "priya",
+          "subject": "boris",
+          "type": "NOT_ADJ"
+        },
+        {
+          "object": "nora",
+          "subject": "priya",
+          "type": "DIFF_FLOOR"
+        },
+        {
+          "floor": 2,
+          "subject": "june",
+          "type": "FLOOR"
+        },
+        {
+          "object": "dex",
+          "subject": "priya",
+          "type": "NOT_ADJ"
+        },
+        {
+          "floor": 2,
+          "subject": "gus",
+          "type": "FLOOR"
+        },
+        {
+          "object": "priya",
+          "subject": "mabel",
+          "type": "DIRECT_ABOVE"
+        },
+        {
+          "object": "rosa",
+          "subject": "gus",
+          "type": "DIRECT_ABOVE"
+        },
+        {
+          "object": "gus",
+          "subject": "nora",
+          "type": "NOT_ADJ"
+        },
+        {
+          "object": "dex",
+          "subject": "june",
+          "type": "NOT_DIRECT_ABOVE"
+        }
+      ],
+      "seed": 23292,
+      "solution_hash": "sha256:c43f298943084b7ebbbb97b35fe2d4afd51061ab7598fd4a0765e88d5f7cd208"
+    },
+    {
+      "difficulty": {
+        "by_technique": {
+          "T1": 12,
+          "T2": 2,
+          "T3": 0,
+          "T4": 0
+        },
+        "score": 30.5,
+        "steps": 14,
+        "tmax": "T2"
+      },
+      "generator_version": "0.2.0",
+      "givens": [
+        {
+          "at": [
+            3,
+            3
+          ],
+          "resident": "boris"
+        }
+      ],
+      "grid": [
+        3,
+        3
+      ],
+      "id": "L24",
+      "residents": [
+        {
+          "attrs": [],
+          "id": "boris"
+        },
+        {
+          "attrs": [],
+          "id": "dex"
+        },
+        {
+          "attrs": [],
+          "id": "gus"
+        },
+        {
+          "attrs": [],
+          "id": "june"
+        },
+        {
+          "attrs": [],
+          "id": "mabel"
+        },
+        {
+          "attrs": [],
+          "id": "nora"
+        },
+        {
+          "attrs": [],
+          "id": "priya"
+        },
+        {
+          "attrs": [],
+          "id": "rosa"
+        },
+        {
+          "attrs": [],
+          "id": "theo"
+        }
+      ],
+      "rules": [
+        {
+          "object": "june",
+          "subject": "boris",
+          "type": "DIFF_FLOOR"
+        },
+        {
+          "floor": 1,
+          "subject": "gus",
+          "type": "FLOOR"
+        },
+        {
+          "object": "boris",
+          "subject": "theo",
+          "type": "DIFF_FLOOR"
+        },
+        {
+          "object": "boris",
+          "subject": "rosa",
+          "type": "ADJ"
+        },
+        {
+          "object": "nora",
+          "subject": "rosa",
+          "type": "NOT_ADJ"
+        },
+        {
+          "object": "priya",
+          "subject": "rosa",
+          "type": "DIFF_FLOOR"
+        },
+        {
+          "object": "rosa",
+          "subject": "dex",
+          "type": "DIFF_FLOOR"
+        },
+        {
+          "object": "mabel",
+          "subject": "june",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "object": "theo",
+          "subject": "june",
+          "type": "DIRECT_ABOVE"
+        },
+        {
+          "object": "june",
+          "subject": "dex",
+          "type": "ADJ"
+        },
+        {
+          "object": "priya",
+          "subject": "dex",
+          "type": "DIRECT_ABOVE"
+        }
+      ],
+      "seed": 24000,
+      "solution_hash": "sha256:5f1260243899217dd399d349ce247f5dd32f35fb4d92495cd3260a02b160aa50"
+    },
+    {
+      "difficulty": {
+        "by_technique": {
+          "T1": 8,
+          "T2": 3,
+          "T3": 0,
+          "T4": 0
+        },
+        "score": 28.5,
+        "steps": 11,
+        "tmax": "T2"
+      },
+      "generator_version": "0.2.0",
+      "givens": [
+        {
+          "at": [
+            3,
+            3
+          ],
+          "resident": "boris"
+        }
+      ],
+      "grid": [
+        3,
+        3
+      ],
+      "id": "L25",
+      "residents": [
+        {
+          "attrs": [],
+          "id": "boris"
+        },
+        {
+          "attrs": [],
+          "id": "dex"
+        },
+        {
+          "attrs": [],
+          "id": "gus"
+        },
+        {
+          "attrs": [],
+          "id": "june"
+        },
+        {
+          "attrs": [],
+          "id": "mabel"
+        },
+        {
+          "attrs": [],
+          "id": "nora"
+        },
+        {
+          "attrs": [],
+          "id": "priya"
+        },
+        {
+          "attrs": [],
+          "id": "rosa"
+        },
+        {
+          "attrs": [],
+          "id": "theo"
+        }
+      ],
+      "rules": [
+        {
+          "floor": 3,
+          "subject": "priya",
+          "type": "FLOOR"
+        },
+        {
+          "negate": true,
+          "subject": "rosa",
+          "type": "END"
+        },
+        {
+          "object": "gus",
+          "subject": "boris",
+          "type": "DIRECT_ABOVE"
+        },
+        {
+          "object": "gus",
+          "subject": "june",
+          "type": "ADJ"
+        },
+        {
+          "object": "june",
+          "subject": "nora",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "object": "theo",
+          "subject": "june",
+          "type": "SAME_FLOOR"
+        },
+        {
+          "object": "dex",
+          "subject": "gus",
+          "type": "NOT_DIRECT_ABOVE"
+        }
+      ],
+      "seed": 25291,
+      "solution_hash": "sha256:1f8ce0a5182c67ea59754e5682d189de2a35d40c6be8d271e2e56383e99cc492"
+    },
+    {
+      "difficulty": {
+        "by_technique": {
+          "T1": 7,
+          "T2": 1,
+          "T3": 3,
+          "T4": 0
+        },
+        "score": 45.5,
+        "steps": 11,
+        "tmax": "T3"
+      },
+      "generator_version": "0.2.0",
+      "givens": [
+        {
+          "at": [
+            1,
+            3
+          ],
+          "resident": "boris"
+        }
+      ],
+      "grid": [
+        3,
+        3
+      ],
+      "id": "L26",
+      "residents": [
+        {
+          "attrs": [],
+          "id": "boris"
+        },
+        {
+          "attrs": [],
+          "id": "dex"
+        },
+        {
+          "attrs": [],
+          "id": "gus"
+        },
+        {
+          "attrs": [],
+          "id": "june"
+        },
+        {
+          "attrs": [],
+          "id": "mabel"
+        },
+        {
+          "attrs": [],
+          "id": "nora"
+        },
+        {
+          "attrs": [],
+          "id": "priya"
+        },
+        {
+          "attrs": [],
+          "id": "rosa"
+        },
+        {
+          "attrs": [],
+          "id": "theo"
+        }
+      ],
+      "rules": [
+        {
+          "negate": true,
+          "subject": "nora",
+          "type": "END"
+        },
+        {
+          "object": "boris",
+          "subject": "priya",
+          "type": "ADJ"
+        },
+        {
+          "object": "priya",
+          "subject": "theo",
+          "type": "SAME_FLOOR"
+        },
+        {
+          "object": "rosa",
+          "subject": "boris",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "object": "nora",
+          "subject": "mabel",
+          "type": "NOT_DIRECT_ABOVE"
+        },
+        {
+          "object": "june",
+          "subject": "nora",
+          "type": "SAME_FLOOR"
+        },
+        {
+          "object": "gus",
+          "subject": "june",
+          "type": "DIRECT_BELOW"
+        }
+      ],
+      "seed": 26194,
+      "solution_hash": "sha256:ae721d06fc6f9de899fce017d2bbe4bcbe1367be9456958a42df92b0b9acca70"
+    },
+    {
+      "difficulty": {
+        "by_technique": {
+          "T1": 11,
+          "T2": 2,
+          "T3": 4,
+          "T4": 0
+        },
+        "score": 55.5,
+        "steps": 17,
+        "tmax": "T3"
+      },
+      "generator_version": "0.2.0",
+      "givens": [
+        {
+          "at": [
+            3,
+            1
+          ],
+          "resident": "gus"
+        }
+      ],
+      "grid": [
+        3,
+        3
+      ],
+      "id": "L27",
+      "residents": [
+        {
+          "attrs": [],
+          "id": "boris"
+        },
+        {
+          "attrs": [],
+          "id": "dex"
+        },
+        {
+          "attrs": [],
+          "id": "gus"
+        },
+        {
+          "attrs": [],
+          "id": "june"
+        },
+        {
+          "attrs": [],
+          "id": "mabel"
+        },
+        {
+          "attrs": [],
+          "id": "nora"
+        },
+        {
+          "attrs": [],
+          "id": "priya"
+        },
+        {
+          "attrs": [],
+          "id": "rosa"
+        },
+        {
+          "attrs": [],
+          "id": "theo"
+        }
+      ],
+      "rules": [
+        {
+          "floor": 2,
+          "subject": "rosa",
+          "type": "FLOOR"
+        },
+        {
+          "object": "gus",
+          "subject": "june",
+          "type": "ADJ"
+        },
+        {
+          "object": "dex",
+          "subject": "june",
+          "type": "DIFF_FLOOR"
+        },
+        {
+          "object": "nora",
+          "subject": "june",
+          "type": "NOT_ADJ"
+        },
+        {
+          "negate": false,
+          "subject": "mabel",
+          "type": "END"
+        },
+        {
+          "object": "theo",
+          "subject": "rosa",
+          "type": "ADJ"
+        },
+        {
+          "object": "priya",
+          "subject": "mabel",
+          "type": "ADJ"
+        },
+        {
+          "object": "rosa",
+          "subject": "boris",
+          "type": "NOT_DIRECT_ABOVE"
+        },
+        {
+          "object": "priya",
+          "subject": "rosa",
+          "type": "NOT_DIRECT_ABOVE"
+        },
+        {
+          "object": "mabel",
+          "subject": "rosa",
+          "type": "NOT_DIRECT_ABOVE"
+        },
+        {
+          "object": "priya",
+          "subject": "nora",
+          "type": "DIFF_FLOOR"
+        }
+      ],
+      "seed": 27388,
+      "solution_hash": "sha256:13176159c9113c3591b3d1afb4fd4b367e189d821e8b3881b22b238883d8d212"
+    },
+    {
+      "difficulty": {
+        "by_technique": {
+          "T1": 12,
+          "T2": 2,
+          "T3": 0,
+          "T4": 0
+        },
+        "score": 32,
+        "steps": 14,
+        "tmax": "T2"
+      },
+      "generator_version": "0.2.0",
+      "givens": [
+        {
+          "at": [
+            2,
+            1
+          ],
+          "resident": "boris"
+        },
+        {
+          "at": [
+            1,
+            1
+          ],
+          "resident": "nora"
+        }
+      ],
+      "grid": [
+        3,
+        4
+      ],
+      "id": "L28",
+      "residents": [
+        {
+          "attrs": [],
+          "id": "bea"
+        },
+        {
+          "attrs": [],
+          "id": "boris"
+        },
+        {
+          "attrs": [],
+          "id": "dex"
+        },
+        {
+          "attrs": [],
+          "id": "felix"
+        },
+        {
+          "attrs": [],
+          "id": "gus"
+        },
+        {
+          "attrs": [],
+          "id": "june"
+        },
+        {
+          "attrs": [],
+          "id": "mabel"
+        },
+        {
+          "attrs": [],
+          "id": "nora"
+        },
+        {
+          "attrs": [],
+          "id": "priya"
+        },
+        {
+          "attrs": [],
+          "id": "rosa"
+        },
+        {
+          "attrs": [],
+          "id": "theo"
+        },
+        {
+          "attrs": [],
+          "id": "walt"
+        }
+      ],
+      "rules": [
+        {
+          "object": "mabel",
+          "subject": "boris",
+          "type": "SAME_FLOOR"
+        },
+        {
+          "object": "walt",
+          "subject": "nora",
+          "type": "ADJ"
+        },
+        {
+          "object": "theo",
+          "subject": "nora",
+          "type": "SAME_FLOOR"
+        },
+        {
+          "negate": false,
+          "subject": "gus",
+          "type": "END"
+        },
+        {
+          "negate": false,
+          "subject": "mabel",
+          "type": "END"
+        },
+        {
+          "object": "mabel",
+          "subject": "priya",
+          "type": "ADJ"
+        },
+        {
+          "object": "theo",
+          "subject": "priya",
+          "type": "NOT_DIRECT_ABOVE"
+        },
+        {
+          "object": "felix",
+          "subject": "theo",
+          "type": "ADJ"
+        },
+        {
+          "object": "boris",
+          "subject": "rosa",
+          "type": "DIRECT_ABOVE"
+        },
+        {
+          "object": "june",
+          "subject": "rosa",
+          "type": "DIFF_FLOOR"
+        },
+        {
+          "object": "dex",
+          "subject": "rosa",
+          "type": "NOT_ADJ"
+        }
+      ],
+      "seed": 28292,
+      "solution_hash": "sha256:a30002f5970c0ef0f2ff743ab642ff14d4ba7752eff310ce911c990d07b0994d"
+    },
+    {
+      "difficulty": {
+        "by_technique": {
+          "T1": 12,
+          "T2": 7,
+          "T3": 12,
+          "T4": 0
+        },
+        "score": 100,
+        "steps": 31,
+        "tmax": "T3"
+      },
+      "generator_version": "0.2.0",
+      "givens": [
+        {
+          "at": [
+            1,
+            3
+          ],
+          "resident": "rosa"
+        }
+      ],
+      "grid": [
+        3,
+        4
+      ],
+      "id": "L29",
+      "residents": [
+        {
+          "attrs": [],
+          "id": "bea"
+        },
+        {
+          "attrs": [],
+          "id": "boris"
+        },
+        {
+          "attrs": [],
+          "id": "dex"
+        },
+        {
+          "attrs": [],
+          "id": "felix"
+        },
+        {
+          "attrs": [],
+          "id": "gus"
+        },
+        {
+          "attrs": [],
+          "id": "june"
+        },
+        {
+          "attrs": [],
+          "id": "mabel"
+        },
+        {
+          "attrs": [],
+          "id": "nora"
+        },
+        {
+          "attrs": [],
+          "id": "priya"
+        },
+        {
+          "attrs": [],
+          "id": "rosa"
+        },
+        {
+          "attrs": [],
+          "id": "theo"
+        },
+        {
+          "attrs": [],
+          "id": "walt"
+        }
+      ],
+      "rules": [
+        {
+          "negate": true,
+          "subject": "boris",
+          "type": "END"
+        },
+        {
+          "floor": 3,
+          "subject": "boris",
+          "type": "FLOOR"
+        },
+        {
+          "object": "rosa",
+          "subject": "theo",
+          "type": "SAME_FLOOR"
+        },
+        {
+          "negate": true,
+          "subject": "june",
+          "type": "END"
+        },
+        {
+          "object": "rosa",
+          "subject": "gus",
+          "type": "NOT_DIRECT_ABOVE"
+        },
+        {
+          "object": "felix",
+          "subject": "rosa",
+          "type": "ADJ"
+        },
+        {
+          "object": "mabel",
+          "subject": "priya",
+          "type": "ADJ"
+        },
+        {
+          "object": "felix",
+          "subject": "june",
+          "type": "DIFF_FLOOR"
+        },
+        {
+          "object": "dex",
+          "subject": "boris",
+          "type": "ADJ"
+        },
+        {
+          "object": "priya",
+          "subject": "june",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "object": "walt",
+          "subject": "nora",
+          "type": "DIRECT_ABOVE"
+        },
+        {
+          "object": "bea",
+          "subject": "june",
+          "type": "NOT_ADJ"
+        },
+        {
+          "object": "gus",
+          "subject": "boris",
+          "type": "NOT_DIRECT_ABOVE"
+        }
+      ],
+      "seed": 29388,
+      "solution_hash": "sha256:53ea2a3cc060ea0ba6c0155892eca9c6e4eff2aab4f83a5d25f669475067ad84"
+    },
+    {
+      "difficulty": {
+        "by_technique": {
+          "T1": 9,
+          "T2": 1,
+          "T3": 0,
+          "T4": 0
+        },
+        "score": 25.5,
+        "steps": 10,
+        "tmax": "T2"
+      },
+      "generator_version": "0.2.0",
+      "givens": [
+        {
+          "at": [
+            3,
+            1
+          ],
+          "resident": "mabel"
+        }
+      ],
+      "grid": [
+        3,
+        3
+      ],
+      "id": "L30",
+      "residents": [
+        {
+          "attrs": [],
+          "id": "boris"
+        },
+        {
+          "attrs": [],
+          "id": "dex"
+        },
+        {
+          "attrs": [],
+          "id": "gus"
+        },
+        {
+          "attrs": [],
+          "id": "june"
+        },
+        {
+          "attrs": [],
+          "id": "mabel"
+        },
+        {
+          "attrs": [],
+          "id": "nora"
+        },
+        {
+          "attrs": [],
+          "id": "priya"
+        },
+        {
+          "attrs": [],
+          "id": "rosa"
+        },
+        {
+          "attrs": [],
+          "id": "theo"
+        }
+      ],
+      "rules": [
+        {
+          "object": "nora",
+          "subject": "mabel",
+          "type": "NOT_DIRECT_ABOVE"
+        },
+        {
+          "object": "mabel",
+          "subject": "rosa",
+          "type": "ADJ"
+        },
+        {
+          "object": "rosa",
+          "subject": "june",
+          "type": "ADJ"
+        },
+        {
+          "object": "rosa",
+          "subject": "dex",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "object": "boris",
+          "subject": "dex",
+          "type": "ADJ"
+        },
+        {
+          "object": "dex",
+          "subject": "priya",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "object": "nora",
+          "subject": "priya",
+          "type": "DIFF_FLOOR"
+        },
+        {
+          "object": "theo",
+          "subject": "boris",
+          "type": "NOT_DIRECT_ABOVE"
+        }
+      ],
+      "seed": 30000,
+      "solution_hash": "sha256:11087cdef3c9a1cce82cb689ea1d6def3f5750d3001cdf5fb71fa5e1b07c4b31"
+    },
+    {
+      "difficulty": {
+        "by_technique": {
+          "T1": 8,
+          "T2": 1,
+          "T3": 0,
+          "T4": 0
+        },
+        "score": 24.5,
+        "steps": 9,
+        "tmax": "T2"
+      },
+      "generator_version": "0.2.0",
+      "givens": [
+        {
+          "at": [
+            1,
+            1
+          ],
+          "resident": "boris"
+        }
+      ],
+      "grid": [
+        3,
+        3
+      ],
+      "id": "L31",
+      "residents": [
+        {
+          "attrs": [],
+          "id": "boris"
+        },
+        {
+          "attrs": [],
+          "id": "dex"
+        },
+        {
+          "attrs": [],
+          "id": "gus"
+        },
+        {
+          "attrs": [],
+          "id": "june"
+        },
+        {
+          "attrs": [],
+          "id": "mabel"
+        },
+        {
+          "attrs": [],
+          "id": "nora"
+        },
+        {
+          "attrs": [],
+          "id": "priya"
+        },
+        {
+          "attrs": [],
+          "id": "rosa"
+        },
+        {
+          "attrs": [],
+          "id": "theo"
+        }
+      ],
+      "rules": [
+        {
+          "negate": false,
+          "subject": "dex",
+          "type": "END"
+        },
+        {
+          "object": "boris",
+          "subject": "june",
+          "type": "DIRECT_ABOVE"
+        },
+        {
+          "object": "june",
+          "subject": "nora",
+          "type": "ADJ"
+        },
+        {
+          "object": "nora",
+          "subject": "theo",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "object": "gus",
+          "subject": "theo",
+          "type": "SAME_FLOOR"
+        },
+        {
+          "object": "gus",
+          "subject": "mabel",
+          "type": "DIRECT_ABOVE"
+        },
+        {
+          "object": "mabel",
+          "subject": "priya",
+          "type": "DIRECT_ABOVE"
+        }
+      ],
+      "seed": 31292,
+      "solution_hash": "sha256:17dedadd41333063b8634a8117775148c255d9fab10a5c7dbdd072353d5a1eda"
+    },
+    {
+      "difficulty": {
+        "by_technique": {
+          "T1": 16,
+          "T2": 2,
+          "T3": 0,
+          "T4": 0
+        },
+        "score": 36,
+        "steps": 18,
+        "tmax": "T2"
+      },
+      "generator_version": "0.2.0",
+      "givens": [
+        {
+          "at": [
+            2,
+            4
+          ],
+          "resident": "dex"
+        }
+      ],
+      "grid": [
+        3,
+        4
+      ],
+      "id": "L32",
+      "residents": [
+        {
+          "attrs": [],
+          "id": "bea"
+        },
+        {
+          "attrs": [],
+          "id": "boris"
+        },
+        {
+          "attrs": [],
+          "id": "dex"
+        },
+        {
+          "attrs": [],
+          "id": "felix"
+        },
+        {
+          "attrs": [],
+          "id": "gus"
+        },
+        {
+          "attrs": [],
+          "id": "june"
+        },
+        {
+          "attrs": [],
+          "id": "mabel"
+        },
+        {
+          "attrs": [],
+          "id": "nora"
+        },
+        {
+          "attrs": [],
+          "id": "priya"
+        },
+        {
+          "attrs": [],
+          "id": "rosa"
+        },
+        {
+          "attrs": [],
+          "id": "theo"
+        },
+        {
+          "attrs": [],
+          "id": "walt"
+        }
+      ],
+      "rules": [
+        {
+          "object": "june",
+          "subject": "dex",
+          "type": "DIRECT_ABOVE"
+        },
+        {
+          "object": "priya",
+          "subject": "june",
+          "type": "ADJ"
+        },
+        {
+          "object": "priya",
+          "subject": "walt",
+          "type": "HIGHER"
+        },
+        {
+          "object": "felix",
+          "subject": "priya",
+          "type": "NOT_ADJ"
+        },
+        {
+          "object": "priya",
+          "subject": "rosa",
+          "type": "NOT_DIRECT_ABOVE"
+        },
+        {
+          "object": "priya",
+          "subject": "theo",
+          "type": "SAME_FLOOR"
+        },
+        {
+          "object": "priya",
+          "subject": "theo",
+          "type": "NOT_ADJ"
+        },
+        {
+          "object": "theo",
+          "subject": "gus",
+          "type": "NOT_ADJ"
+        },
+        {
+          "object": "mabel",
+          "subject": "theo",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "object": "mabel",
+          "subject": "boris",
+          "type": "NOT_DIRECT_ABOVE"
+        },
+        {
+          "object": "rosa",
+          "subject": "mabel",
+          "type": "SAME_FLOOR"
+        },
+        {
+          "object": "bea",
+          "subject": "rosa",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "object": "bea",
+          "subject": "gus",
+          "type": "DIFF_FLOOR"
+        },
+        {
+          "object": "gus",
+          "subject": "boris",
+          "type": "HIGHER"
+        },
+        {
+          "object": "bea",
+          "subject": "walt",
+          "type": "NOT_ADJ"
+        }
+      ],
+      "seed": 32032,
+      "solution_hash": "sha256:8913fcc80a285cb7d324b18b036591d857d67e978f5a8d8b7f6bb1e250a3d992"
+    },
+    {
+      "difficulty": {
+        "by_technique": {
+          "T1": 12,
+          "T2": 3,
+          "T3": 12,
+          "T4": 0
+        },
+        "score": 92,
+        "steps": 27,
+        "tmax": "T3"
+      },
+      "generator_version": "0.2.0",
+      "givens": [
+        {
+          "at": [
+            1,
+            4
+          ],
+          "resident": "dex"
+        }
+      ],
+      "grid": [
+        3,
+        4
+      ],
+      "id": "L33",
+      "residents": [
+        {
+          "attrs": [],
+          "id": "bea"
+        },
+        {
+          "attrs": [],
+          "id": "boris"
+        },
+        {
+          "attrs": [],
+          "id": "dex"
+        },
+        {
+          "attrs": [],
+          "id": "felix"
+        },
+        {
+          "attrs": [],
+          "id": "gus"
+        },
+        {
+          "attrs": [],
+          "id": "june"
+        },
+        {
+          "attrs": [],
+          "id": "mabel"
+        },
+        {
+          "attrs": [],
+          "id": "nora"
+        },
+        {
+          "attrs": [],
+          "id": "priya"
+        },
+        {
+          "attrs": [],
+          "id": "rosa"
+        },
+        {
+          "attrs": [],
+          "id": "theo"
+        },
+        {
+          "attrs": [],
+          "id": "walt"
+        }
+      ],
+      "rules": [
+        {
+          "negate": true,
+          "subject": "gus",
+          "type": "END"
+        },
+        {
+          "object": "dex",
+          "subject": "boris",
+          "type": "ADJ"
+        },
+        {
+          "object": "boris",
+          "subject": "theo",
+          "type": "ADJ"
+        },
+        {
+          "object": "theo",
+          "subject": "priya",
+          "type": "NOT_DIRECT_ABOVE"
+        },
+        {
+          "object": "dex",
+          "subject": "priya",
+          "type": "NOT_DIRECT_ABOVE"
+        },
+        {
+          "object": "june",
+          "subject": "gus",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "object": "june",
+          "subject": "rosa",
+          "type": "NOT_ADJ"
+        },
+        {
+          "object": "felix",
+          "subject": "walt",
+          "type": "DIRECT_ABOVE"
+        },
+        {
+          "object": "bea",
+          "subject": "priya",
+          "type": "ADJ"
+        },
+        {
+          "object": "bea",
+          "subject": "nora",
+          "type": "DIRECT_ABOVE"
+        },
+        {
+          "object": "mabel",
+          "subject": "nora",
+          "type": "DIFF_FLOOR"
+        },
+        {
+          "object": "walt",
+          "subject": "nora",
+          "type": "NOT_ADJ"
+        }
+      ],
+      "seed": 33097,
+      "solution_hash": "sha256:37837b91435f2b0db1a12b7aec21b9c8e3793bb742d8a50a505273dfb65e93d6"
+    },
+    {
+      "difficulty": {
+        "by_technique": {
+          "T1": 9,
+          "T2": 1,
+          "T3": 0,
+          "T4": 0
+        },
+        "score": 25.5,
+        "steps": 10,
+        "tmax": "T2"
+      },
+      "generator_version": "0.2.0",
+      "givens": [
+        {
+          "at": [
+            3,
+            1
+          ],
+          "resident": "boris"
+        }
+      ],
+      "grid": [
+        3,
+        3
+      ],
+      "id": "L34",
+      "residents": [
+        {
+          "attrs": [],
+          "id": "boris"
+        },
+        {
+          "attrs": [],
+          "id": "dex"
+        },
+        {
+          "attrs": [],
+          "id": "gus"
+        },
+        {
+          "attrs": [],
+          "id": "june"
+        },
+        {
+          "attrs": [],
+          "id": "mabel"
+        },
+        {
+          "attrs": [],
+          "id": "nora"
+        },
+        {
+          "attrs": [],
+          "id": "priya"
+        },
+        {
+          "attrs": [],
+          "id": "rosa"
+        },
+        {
+          "attrs": [],
+          "id": "theo"
+        }
+      ],
+      "rules": [
+        {
+          "object": "boris",
+          "subject": "gus",
+          "type": "ADJ"
+        },
+        {
+          "object": "gus",
+          "subject": "nora",
+          "type": "ADJ"
+        },
+        {
+          "object": "nora",
+          "subject": "theo",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "object": "theo",
+          "subject": "june",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "object": "june",
+          "subject": "priya",
+          "type": "ADJ"
+        },
+        {
+          "object": "dex",
+          "subject": "priya",
+          "type": "NOT_ADJ"
+        },
+        {
+          "object": "rosa",
+          "subject": "priya",
+          "type": "NOT_ADJ"
+        },
+        {
+          "object": "rosa",
+          "subject": "boris",
+          "type": "NOT_DIRECT_ABOVE"
+        }
+      ],
+      "seed": 34486,
+      "solution_hash": "sha256:2ea0af83a3c5bed66ca93696fb4fa4b29f8285195b42f808a0953680fa429c31"
+    },
+    {
+      "difficulty": {
+        "by_technique": {
+          "T1": 15,
+          "T2": 1,
+          "T3": 0,
+          "T4": 0
+        },
+        "score": 33,
+        "steps": 16,
+        "tmax": "T2"
+      },
+      "generator_version": "0.2.0",
+      "givens": [
+        {
+          "at": [
+            3,
+            1
+          ],
+          "resident": "felix"
+        }
+      ],
+      "grid": [
+        3,
+        4
+      ],
+      "id": "L35",
+      "residents": [
+        {
+          "attrs": [
+            "dog",
+            "pet"
+          ],
+          "id": "bea"
+        },
+        {
+          "attrs": [],
+          "id": "boris"
+        },
+        {
+          "attrs": [],
+          "id": "dex"
+        },
+        {
+          "attrs": [],
+          "id": "felix"
+        },
+        {
+          "attrs": [],
+          "id": "gus"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "june"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "mabel"
+        },
+        {
+          "attrs": [],
+          "id": "nora"
+        },
+        {
+          "attrs": [],
+          "id": "priya"
+        },
+        {
+          "attrs": [],
+          "id": "rosa"
+        },
+        {
+          "attrs": [],
+          "id": "theo"
+        },
+        {
+          "attrs": [],
+          "id": "walt"
+        }
+      ],
+      "rules": [
+        {
+          "negate": false,
+          "subject": "rosa",
+          "type": "END"
+        },
+        {
+          "object": "felix",
+          "subject": "dex",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "object": "rosa",
+          "subject": "dex",
+          "type": "LOWER"
+        },
+        {
+          "object": "rosa",
+          "subject": "walt",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "object": "gus",
+          "subject": "walt",
+          "type": "NOT_DIRECT_ABOVE"
+        },
+        {
+          "object": "walt",
+          "subject": "theo",
+          "type": "ADJ"
+        },
+        {
+          "attr": "pet",
+          "subject": "mabel",
+          "type": "ATTR_ADJ"
+        },
+        {
+          "attr": "pet",
+          "subject": "priya",
+          "type": "ATTR_ADJ"
+        },
+        {
+          "object": "boris",
+          "subject": "theo",
+          "type": "SAME_FLOOR"
+        },
+        {
+          "object": "mabel",
+          "subject": "boris",
+          "type": "DIRECT_ABOVE"
+        },
+        {
+          "attr": "cat",
+          "subject": "rosa",
+          "type": "ATTR_ADJ"
+        },
+        {
+          "object": "june",
+          "subject": "nora",
+          "type": "SAME_FLOOR"
+        }
+      ],
+      "seed": 35491,
+      "solution_hash": "sha256:fe69e0aebeb775ec3a3f96f0046ae2967e6022f8afe84efc456fa898e1fa5092"
+    },
+    {
+      "difficulty": {
+        "by_technique": {
+          "T1": 11,
+          "T2": 6,
+          "T3": 16,
+          "T4": 0
+        },
+        "score": 113,
+        "steps": 33,
+        "tmax": "T3"
+      },
+      "generator_version": "0.2.0",
+      "givens": [
+        {
+          "at": [
+            3,
+            3
+          ],
+          "resident": "gus"
+        }
+      ],
+      "grid": [
+        3,
+        4
+      ],
+      "id": "L36",
+      "residents": [
+        {
+          "attrs": [
+            "dog",
+            "pet"
+          ],
+          "id": "bea"
+        },
+        {
+          "attrs": [],
+          "id": "boris"
+        },
+        {
+          "attrs": [],
+          "id": "dex"
+        },
+        {
+          "attrs": [],
+          "id": "felix"
+        },
+        {
+          "attrs": [],
+          "id": "gus"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "june"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "mabel"
+        },
+        {
+          "attrs": [],
+          "id": "nora"
+        },
+        {
+          "attrs": [],
+          "id": "priya"
+        },
+        {
+          "attrs": [],
+          "id": "rosa"
+        },
+        {
+          "attrs": [],
+          "id": "theo"
+        },
+        {
+          "attrs": [],
+          "id": "walt"
+        }
+      ],
+      "rules": [
+        {
+          "negate": true,
+          "subject": "walt",
+          "type": "END"
+        },
+        {
+          "object": "felix",
+          "subject": "gus",
+          "type": "HIGHER"
+        },
+        {
+          "negate": false,
+          "subject": "nora",
+          "type": "END"
+        },
+        {
+          "negate": true,
+          "subject": "boris",
+          "type": "END"
+        },
+        {
+          "object": "felix",
+          "subject": "gus",
+          "type": "NOT_DIRECT_ABOVE"
+        },
+        {
+          "object": "felix",
+          "subject": "boris",
+          "type": "LOWER"
+        },
+        {
+          "object": "theo",
+          "subject": "mabel",
+          "type": "HIGHER"
+        },
+        {
+          "object": "june",
+          "subject": "mabel",
+          "type": "LOWER"
+        },
+        {
+          "object": "walt",
+          "subject": "mabel",
+          "type": "DIFF_FLOOR"
+        },
+        {
+          "object": "theo",
+          "subject": "dex",
+          "type": "DIRECT_ABOVE"
+        },
+        {
+          "object": "priya",
+          "subject": "mabel",
+          "type": "DIRECT_ABOVE"
+        },
+        {
+          "object": "walt",
+          "subject": "rosa",
+          "type": "DIRECT_ABOVE"
+        },
+        {
+          "object": "felix",
+          "subject": "june",
+          "type": "NOT_DIRECT_ABOVE"
+        },
+        {
+          "object": "bea",
+          "subject": "nora",
+          "type": "NOT_ADJ"
+        },
+        {
+          "object": "dex",
+          "subject": "june",
+          "type": "NOT_DIRECT_ABOVE"
+        }
+      ],
+      "seed": 36000,
+      "solution_hash": "sha256:95e932c92f755741961bae21724da141e18f803f42ebf9aabae8d0dcc0ca8b33"
+    },
+    {
+      "difficulty": {
+        "by_technique": {
+          "T1": 11,
+          "T2": 1,
+          "T3": 0,
+          "T4": 0
+        },
+        "score": 27.5,
+        "steps": 12,
+        "tmax": "T2"
+      },
+      "generator_version": "0.2.0",
+      "givens": [
+        {
+          "at": [
+            3,
+            1
+          ],
+          "resident": "theo"
+        }
+      ],
+      "grid": [
+        3,
+        3
+      ],
+      "id": "L37",
+      "residents": [
+        {
+          "attrs": [],
+          "id": "boris"
+        },
+        {
+          "attrs": [],
+          "id": "dex"
+        },
+        {
+          "attrs": [],
+          "id": "gus"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "june"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "mabel"
+        },
+        {
+          "attrs": [],
+          "id": "nora"
+        },
+        {
+          "attrs": [],
+          "id": "priya"
+        },
+        {
+          "attrs": [],
+          "id": "rosa"
+        },
+        {
+          "attrs": [],
+          "id": "theo"
+        }
+      ],
+      "rules": [
+        {
+          "object": "theo",
+          "subject": "june",
+          "type": "SAME_FLOOR"
+        },
+        {
+          "object": "theo",
+          "subject": "june",
+          "type": "NOT_ADJ"
+        },
+        {
+          "object": "priya",
+          "subject": "june",
+          "type": "DIRECT_ABOVE"
+        },
+        {
+          "object": "priya",
+          "subject": "boris",
+          "type": "NOT_ADJ"
+        },
+        {
+          "object": "boris",
+          "subject": "priya",
+          "type": "SAME_FLOOR"
+        },
+        {
+          "object": "mabel",
+          "subject": "boris",
+          "type": "ADJ"
+        },
+        {
+          "attr": "pet",
+          "subject": "gus",
+          "type": "ATTR_ADJ"
+        },
+        {
+          "object": "dex",
+          "subject": "boris",
+          "type": "NOT_DIRECT_ABOVE"
+        },
+        {
+          "object": "nora",
+          "subject": "boris",
+          "type": "NOT_DIRECT_ABOVE"
+        },
+        {
+          "object": "nora",
+          "subject": "rosa",
+          "type": "ADJ"
+        }
+      ],
+      "seed": 37194,
+      "solution_hash": "sha256:d41d50127646c6a37746b0740293a6f2dda63e5eec1547a2e246f352639a34f3"
+    },
+    {
+      "difficulty": {
+        "by_technique": {
+          "T1": 17,
+          "T2": 3,
+          "T3": 0,
+          "T4": 0
+        },
+        "score": 39,
+        "steps": 20,
+        "tmax": "T2"
+      },
+      "generator_version": "0.2.0",
+      "givens": [
+        {
+          "at": [
+            1,
+            2
+          ],
+          "resident": "priya"
+        }
+      ],
+      "grid": [
+        3,
+        4
+      ],
+      "id": "L38",
+      "residents": [
+        {
+          "attrs": [
+            "dog",
+            "pet"
+          ],
+          "id": "bea"
+        },
+        {
+          "attrs": [],
+          "id": "boris"
+        },
+        {
+          "attrs": [
+            "musician"
+          ],
+          "id": "dex"
+        },
+        {
+          "attrs": [
+            "musician"
+          ],
+          "id": "felix"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "gus"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "june"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "mabel"
+        },
+        {
+          "attrs": [],
+          "id": "nora"
+        },
+        {
+          "attrs": [],
+          "id": "priya"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "rosa"
+        },
+        {
+          "attrs": [
+            "nurse"
+          ],
+          "id": "theo"
+        },
+        {
+          "attrs": [],
+          "id": "walt"
+        }
+      ],
+      "rules": [
+        {
+          "object": "walt",
+          "subject": "priya",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "attr": "chef",
+          "subject": "walt",
+          "type": "ATTR_NOT_ADJ"
+        },
+        {
+          "attr": "dog",
+          "subject": "walt",
+          "type": "ATTR_NOT_ADJ"
+        },
+        {
+          "object": "dex",
+          "subject": "walt",
+          "type": "LOWER"
+        },
+        {
+          "object": "june",
+          "subject": "priya",
+          "type": "ADJ"
+        },
+        {
+          "attr": "nurse",
+          "subject": "walt",
+          "type": "ATTR_NOT_ADJ"
+        },
+        {
+          "object": "priya",
+          "subject": "boris",
+          "type": "ADJ"
+        },
+        {
+          "attr": "pet",
+          "subject": "boris",
+          "type": "ATTR_ADJ"
+        },
+        {
+          "object": "boris",
+          "subject": "mabel",
+          "type": "NOT_DIRECT_ABOVE"
+        },
+        {
+          "object": "nora",
+          "subject": "walt",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "attr": "musician",
+          "subject": "nora",
+          "type": "ATTR_NOT_ADJ"
+        },
+        {
+          "object": "felix",
+          "subject": "theo",
+          "type": "SAME_FLOOR"
+        },
+        {
+          "object": "gus",
+          "subject": "felix",
+          "type": "DIRECT_BELOW"
+        }
+      ],
+      "seed": 38497,
+      "solution_hash": "sha256:8b74e1ae39e9883c118741168c8a7dcdbe8179049304a81173346d4cbff3c33b"
+    },
+    {
+      "difficulty": {
+        "by_technique": {
+          "T1": 11,
+          "T2": 3,
+          "T3": 28,
+          "T4": 0
+        },
+        "score": 155,
+        "steps": 42,
+        "tmax": "T3"
+      },
+      "generator_version": "0.2.0",
+      "givens": [
+        {
+          "at": [
+            3,
+            2
+          ],
+          "resident": "gus"
+        }
+      ],
+      "grid": [
+        3,
+        4
+      ],
+      "id": "L39",
+      "residents": [
+        {
+          "attrs": [
+            "dog",
+            "pet"
+          ],
+          "id": "bea"
+        },
+        {
+          "attrs": [],
+          "id": "boris"
+        },
+        {
+          "attrs": [
+            "musician"
+          ],
+          "id": "dex"
+        },
+        {
+          "attrs": [
+            "musician"
+          ],
+          "id": "felix"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "gus"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "june"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "mabel"
+        },
+        {
+          "attrs": [],
+          "id": "nora"
+        },
+        {
+          "attrs": [],
+          "id": "priya"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "rosa"
+        },
+        {
+          "attrs": [
+            "nurse"
+          ],
+          "id": "theo"
+        },
+        {
+          "attrs": [],
+          "id": "walt"
+        }
+      ],
+      "rules": [
+        {
+          "negate": true,
+          "subject": "rosa",
+          "type": "END"
+        },
+        {
+          "attr": "chef",
+          "subject": "june",
+          "type": "ATTR_NOT_ADJ"
+        },
+        {
+          "attr": "cat",
+          "subject": "boris",
+          "type": "ATTR_ADJ"
+        },
+        {
+          "negate": true,
+          "subject": "dex",
+          "type": "END"
+        },
+        {
+          "object": "dex",
+          "subject": "june",
+          "type": "LOWER"
+        },
+        {
+          "object": "boris",
+          "subject": "rosa",
+          "type": "SAME_FLOOR"
+        },
+        {
+          "object": "walt",
+          "subject": "boris",
+          "type": "SAME_FLOOR"
+        },
+        {
+          "object": "theo",
+          "subject": "mabel",
+          "type": "HIGHER"
+        },
+        {
+          "object": "boris",
+          "subject": "nora",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "attr": "chef",
+          "subject": "priya",
+          "type": "ATTR_ADJ"
+        },
+        {
+          "object": "mabel",
+          "subject": "priya",
+          "type": "DIRECT_ABOVE"
+        },
+        {
+          "object": "dex",
+          "subject": "rosa",
+          "type": "DIFF_FLOOR"
+        },
+        {
+          "object": "felix",
+          "subject": "dex",
+          "type": "NOT_ADJ"
+        },
+        {
+          "attr": "cat",
+          "subject": "felix",
+          "type": "ATTR_NOT_ADJ"
+        },
+        {
+          "object": "nora",
+          "subject": "june",
+          "type": "NOT_ADJ"
+        }
+      ],
+      "seed": 39388,
+      "solution_hash": "sha256:cfc5eea7556ed0d9b4955369684fbbadda11f30da552fbfe923004eb57247e4b"
+    },
+    {
+      "difficulty": {
+        "by_technique": {
+          "T1": 8,
+          "T2": 1,
+          "T3": 0,
+          "T4": 0
+        },
+        "score": 24.5,
+        "steps": 9,
+        "tmax": "T2"
+      },
+      "generator_version": "0.2.0",
+      "givens": [
+        {
+          "at": [
+            3,
+            1
+          ],
+          "resident": "boris"
+        }
+      ],
+      "grid": [
+        3,
+        3
+      ],
+      "id": "L40",
+      "residents": [
+        {
+          "attrs": [],
+          "id": "boris"
+        },
+        {
+          "attrs": [
+            "musician"
+          ],
+          "id": "dex"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "gus"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "june"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "mabel"
+        },
+        {
+          "attrs": [],
+          "id": "nora"
+        },
+        {
+          "attrs": [],
+          "id": "priya"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "rosa"
+        },
+        {
+          "attrs": [
+            "nurse"
+          ],
+          "id": "theo"
+        }
+      ],
+      "rules": [
+        {
+          "object": "dex",
+          "subject": "boris",
+          "type": "ADJ"
+        },
+        {
+          "object": "mabel",
+          "subject": "dex",
+          "type": "DIRECT_ABOVE"
+        },
+        {
+          "object": "mabel",
+          "subject": "gus",
+          "type": "SAME_FLOOR"
+        },
+        {
+          "negate": true,
+          "subject": "nora",
+          "type": "END"
+        },
+        {
+          "object": "theo",
+          "subject": "mabel",
+          "type": "LOWER"
+        },
+        {
+          "object": "rosa",
+          "subject": "theo",
+          "type": "DIRECT_ABOVE"
+        },
+        {
+          "object": "rosa",
+          "subject": "june",
+          "type": "DIRECT_BELOW"
+        }
+      ],
+      "seed": 40194,
+      "solution_hash": "sha256:adb30b5a695c4dd1157474ccfa4c666a2ac4933a90b3d54fcf0b2a86b31667d8"
+    },
+    {
+      "difficulty": {
+        "by_technique": {
+          "T1": 21,
+          "T2": 5,
+          "T3": 0,
+          "T4": 0
+        },
+        "score": 49,
+        "steps": 26,
+        "tmax": "T2"
+      },
+      "generator_version": "0.2.0",
+      "givens": [
+        {
+          "at": [
+            1,
+            4
+          ],
+          "resident": "gus"
+        },
+        {
+          "at": [
+            3,
+            4
+          ],
+          "resident": "nora"
+        }
+      ],
+      "grid": [
+        4,
+        4
+      ],
+      "id": "L41",
+      "residents": [
+        {
+          "attrs": [
+            "musician"
+          ],
+          "id": "ada"
+        },
+        {
+          "attrs": [
+            "dog",
+            "pet"
+          ],
+          "id": "bea"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "ben"
+        },
+        {
+          "attrs": [],
+          "id": "boris"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "cleo"
+        },
+        {
+          "attrs": [
+            "musician"
+          ],
+          "id": "dex"
+        },
+        {
+          "attrs": [
+            "musician"
+          ],
+          "id": "felix"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "gus"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "june"
+        },
+        {
+          "attrs": [
+            "dog",
+            "pet"
+          ],
+          "id": "kai"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "mabel"
+        },
+        {
+          "attrs": [],
+          "id": "nora"
+        },
+        {
+          "attrs": [],
+          "id": "priya"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "rosa"
+        },
+        {
+          "attrs": [
+            "nurse"
+          ],
+          "id": "theo"
+        },
+        {
+          "attrs": [],
+          "id": "walt"
+        }
+      ],
+      "rules": [
+        {
+          "object": "felix",
+          "subject": "gus",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "object": "nora",
+          "subject": "kai",
+          "type": "ADJ"
+        },
+        {
+          "attr": "pet",
+          "subject": "boris",
+          "type": "ATTR_NOT_ADJ"
+        },
+        {
+          "floor": 3,
+          "subject": "boris",
+          "type": "FLOOR"
+        },
+        {
+          "object": "dex",
+          "subject": "boris",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "object": "boris",
+          "subject": "rosa",
+          "type": "LOWER"
+        },
+        {
+          "object": "theo",
+          "subject": "boris",
+          "type": "DIRECT_ABOVE"
+        },
+        {
+          "object": "walt",
+          "subject": "theo",
+          "type": "SAME_FLOOR"
+        },
+        {
+          "object": "ada",
+          "subject": "nora",
+          "type": "HIGHER"
+        },
+        {
+          "negate": true,
+          "subject": "cleo",
+          "type": "END"
+        },
+        {
+          "object": "nora",
+          "subject": "june",
+          "type": "NOT_DIRECT_ABOVE"
+        },
+        {
+          "attr": "chef",
+          "subject": "ben",
+          "type": "ATTR_ADJ"
+        },
+        {
+          "object": "rosa",
+          "subject": "priya",
+          "type": "DIRECT_ABOVE"
+        },
+        {
+          "attr": "chef",
+          "subject": "mabel",
+          "type": "ATTR_ADJ"
+        },
+        {
+          "object": "bea",
+          "subject": "cleo",
+          "type": "NOT_ADJ"
+        }
+      ],
+      "seed": 41388,
+      "solution_hash": "sha256:f03195bf15e3d305795ac8c62988d478dfa879972b9acb8f77fe4abf7414c37f"
+    },
+    {
+      "difficulty": {
+        "by_technique": {
+          "T1": 19,
+          "T2": 2,
+          "T3": 0,
+          "T4": 0
+        },
+        "score": 39,
+        "steps": 21,
+        "tmax": "T2"
+      },
+      "generator_version": "0.2.0",
+      "givens": [
+        {
+          "at": [
+            3,
+            4
+          ],
+          "resident": "june"
+        }
+      ],
+      "grid": [
+        3,
+        4
+      ],
+      "id": "L42",
+      "residents": [
+        {
+          "attrs": [
+            "dog",
+            "pet"
+          ],
+          "id": "bea"
+        },
+        {
+          "attrs": [],
+          "id": "boris"
+        },
+        {
+          "attrs": [
+            "musician"
+          ],
+          "id": "dex"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "gus"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "june"
+        },
+        {
+          "attrs": [
+            "dog",
+            "pet"
+          ],
+          "id": "kai"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "mabel"
+        },
+        {
+          "attrs": [],
+          "id": "nora"
+        },
+        {
+          "attrs": [],
+          "id": "priya"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "rosa"
+        },
+        {
+          "attrs": [
+            "nurse"
+          ],
+          "id": "theo"
+        },
+        {
+          "attrs": [],
+          "id": "walt"
+        }
+      ],
+      "rules": [
+        {
+          "floor": 1,
+          "subject": "theo",
+          "type": "FLOOR"
+        },
+        {
+          "attr": "pet",
+          "subject": "walt",
+          "type": "ATTR_NOT_ADJ"
+        },
+        {
+          "negate": false,
+          "subject": "kai",
+          "type": "END"
+        },
+        {
+          "object": "june",
+          "subject": "bea",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "attr": "dog",
+          "subject": "bea",
+          "type": "ATTR_SAME_FLOOR"
+        },
+        {
+          "object": "nora",
+          "subject": "kai",
+          "type": "SAME_FLOOR"
+        },
+        {
+          "object": "nora",
+          "subject": "bea",
+          "type": "NOT_ADJ"
+        },
+        {
+          "attr": "musician",
+          "subject": "kai",
+          "type": "ATTR_SAME_FLOOR"
+        },
+        {
+          "object": "dex",
+          "subject": "gus",
+          "type": "NOT_DIRECT_ABOVE"
+        },
+        {
+          "object": "kai",
+          "subject": "walt",
+          "type": "NOT_DIRECT_ABOVE"
+        },
+        {
+          "object": "rosa",
+          "subject": "nora",
+          "type": "DIRECT_ABOVE"
+        },
+        {
+          "attr": "chef",
+          "subject": "theo",
+          "type": "ATTR_NOT_ADJ"
+        },
+        {
+          "object": "walt",
+          "subject": "theo",
+          "type": "LOWER"
+        },
+        {
+          "object": "theo",
+          "subject": "boris",
+          "type": "ADJ"
+        }
+      ],
+      "seed": 42106,
+      "solution_hash": "sha256:4ea6527e4d2e1448b5f1d72f8a18bed479c01471fd5ecce847cf182c132f7929"
+    },
+    {
+      "difficulty": {
+        "by_technique": {
+          "T1": 15,
+          "T2": 6,
+          "T3": 25,
+          "T4": 0
+        },
+        "score": 155,
+        "steps": 46,
+        "tmax": "T3"
+      },
+      "generator_version": "0.2.0",
+      "givens": [
+        {
+          "at": [
+            4,
+            3
+          ],
+          "resident": "ada"
+        }
+      ],
+      "grid": [
+        4,
+        4
+      ],
+      "id": "L43",
+      "residents": [
+        {
+          "attrs": [
+            "musician"
+          ],
+          "id": "ada"
+        },
+        {
+          "attrs": [
+            "dog",
+            "pet"
+          ],
+          "id": "bea"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "ben"
+        },
+        {
+          "attrs": [],
+          "id": "boris"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "cleo"
+        },
+        {
+          "attrs": [
+            "musician"
+          ],
+          "id": "dex"
+        },
+        {
+          "attrs": [
+            "musician"
+          ],
+          "id": "felix"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "gus"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "june"
+        },
+        {
+          "attrs": [
+            "dog",
+            "pet"
+          ],
+          "id": "kai"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "mabel"
+        },
+        {
+          "attrs": [],
+          "id": "nora"
+        },
+        {
+          "attrs": [],
+          "id": "priya"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "rosa"
+        },
+        {
+          "attrs": [
+            "nurse"
+          ],
+          "id": "theo"
+        },
+        {
+          "attrs": [],
+          "id": "walt"
+        }
+      ],
+      "rules": [
+        {
+          "object": "ada",
+          "subject": "gus",
+          "type": "LOWER"
+        },
+        {
+          "negate": true,
+          "subject": "ben",
+          "type": "END"
+        },
+        {
+          "object": "ada",
+          "subject": "kai",
+          "type": "NOT_ADJ"
+        },
+        {
+          "negate": false,
+          "subject": "felix",
+          "type": "END"
+        },
+        {
+          "attr": "pet",
+          "subject": "theo",
+          "type": "ATTR_ADJ"
+        },
+        {
+          "object": "priya",
+          "subject": "mabel",
+          "type": "ADJ"
+        },
+        {
+          "object": "rosa",
+          "subject": "priya",
+          "type": "DIRECT_ABOVE"
+        },
+        {
+          "object": "felix",
+          "subject": "mabel",
+          "type": "SAME_FLOOR"
+        },
+        {
+          "object": "gus",
+          "subject": "bea",
+          "type": "LOWER"
+        },
+        {
+          "object": "kai",
+          "subject": "priya",
+          "type": "LOWER"
+        },
+        {
+          "object": "nora",
+          "subject": "felix",
+          "type": "DIRECT_ABOVE"
+        },
+        {
+          "object": "theo",
+          "subject": "nora",
+          "type": "DIRECT_ABOVE"
+        },
+        {
+          "object": "priya",
+          "subject": "gus",
+          "type": "DIFF_FLOOR"
+        },
+        {
+          "object": "bea",
+          "subject": "cleo",
+          "type": "DIFF_FLOOR"
+        },
+        {
+          "object": "walt",
+          "subject": "kai",
+          "type": "NOT_ADJ"
+        },
+        {
+          "object": "walt",
+          "subject": "priya",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "object": "walt",
+          "subject": "cleo",
+          "type": "DIFF_FLOOR"
+        },
+        {
+          "attr": "musician",
+          "subject": "nora",
+          "type": "ATTR_ADJ"
+        },
+        {
+          "attr": "musician",
+          "subject": "june",
+          "type": "ATTR_ADJ"
+        }
+      ],
+      "seed": 43393,
+      "solution_hash": "sha256:ba7e2b2a963d63d4f0fd905a6ae22e9aeb235ee6f07ad5680947e473d8452649"
+    },
+    {
+      "difficulty": {
+        "by_technique": {
+          "T1": 10,
+          "T2": 1,
+          "T3": 0,
+          "T4": 0
+        },
+        "score": 26.5,
+        "steps": 11,
+        "tmax": "T2"
+      },
+      "generator_version": "0.2.0",
+      "givens": [],
+      "grid": [
+        3,
+        3
+      ],
+      "id": "L44",
+      "residents": [
+        {
+          "attrs": [],
+          "id": "boris"
+        },
+        {
+          "attrs": [
+            "musician"
+          ],
+          "id": "dex"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "gus"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "june"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "mabel"
+        },
+        {
+          "attrs": [],
+          "id": "nora"
+        },
+        {
+          "attrs": [],
+          "id": "priya"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "rosa"
+        },
+        {
+          "attrs": [],
+          "id": "walt"
+        }
+      ],
+      "rules": [
+        {
+          "column": 3,
+          "subject": "walt",
+          "type": "COLUMN"
+        },
+        {
+          "column": 3,
+          "subject": "mabel",
+          "type": "COLUMN"
+        },
+        {
+          "floor": 3,
+          "subject": "mabel",
+          "type": "FLOOR"
+        },
+        {
+          "object": "nora",
+          "subject": "mabel",
+          "type": "DIRECT_ABOVE"
+        },
+        {
+          "object": "dex",
+          "subject": "mabel",
+          "type": "ADJ"
+        },
+        {
+          "object": "june",
+          "subject": "walt",
+          "type": "ADJ"
+        },
+        {
+          "object": "rosa",
+          "subject": "june",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "object": "rosa",
+          "subject": "priya",
+          "type": "ADJ"
+        },
+        {
+          "object": "rosa",
+          "subject": "boris",
+          "type": "HIGHER"
+        }
+      ],
+      "seed": 44003,
+      "solution_hash": "sha256:46d4ef9236b369c69bd3ed04bffd419318e2f0eda8f8a99bbc34d82653886856"
+    },
+    {
+      "difficulty": {
+        "by_technique": {
+          "T1": 28,
+          "T2": 3,
+          "T3": 15,
+          "T4": 0
+        },
+        "score": 122,
+        "steps": 46,
+        "tmax": "T3"
+      },
+      "generator_version": "0.2.0",
+      "givens": [],
+      "grid": [
+        4,
+        4
+      ],
+      "id": "L45",
+      "residents": [
+        {
+          "attrs": [
+            "musician"
+          ],
+          "id": "ada"
+        },
+        {
+          "attrs": [
+            "dog",
+            "pet"
+          ],
+          "id": "bea"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "ben"
+        },
+        {
+          "attrs": [],
+          "id": "boris"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "cleo"
+        },
+        {
+          "attrs": [
+            "musician"
+          ],
+          "id": "dex"
+        },
+        {
+          "attrs": [
+            "musician"
+          ],
+          "id": "felix"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "gus"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "june"
+        },
+        {
+          "attrs": [
+            "dog",
+            "pet"
+          ],
+          "id": "kai"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "mabel"
+        },
+        {
+          "attrs": [],
+          "id": "nora"
+        },
+        {
+          "attrs": [],
+          "id": "priya"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "rosa"
+        },
+        {
+          "attrs": [
+            "nurse"
+          ],
+          "id": "theo"
+        },
+        {
+          "attrs": [],
+          "id": "walt"
+        }
+      ],
+      "rules": [
+        {
+          "floor": 4,
+          "subject": "theo",
+          "type": "FLOOR"
+        },
+        {
+          "negate": true,
+          "subject": "nora",
+          "type": "END"
+        },
+        {
+          "negate": true,
+          "subject": "mabel",
+          "type": "END"
+        },
+        {
+          "column": 2,
+          "subject": "theo",
+          "type": "COLUMN"
+        },
+        {
+          "object": "theo",
+          "subject": "bea",
+          "type": "ADJ"
+        },
+        {
+          "attr": "musician",
+          "subject": "ada",
+          "type": "ATTR_ADJ"
+        },
+        {
+          "attr": "nurse",
+          "subject": "priya",
+          "type": "ATTR_NOT_ADJ"
+        },
+        {
+          "attr": "cat",
+          "subject": "cleo",
+          "type": "ATTR_ADJ"
+        },
+        {
+          "object": "bea",
+          "subject": "nora",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "object": "kai",
+          "subject": "nora",
+          "type": "SAME_FLOOR"
+        },
+        {
+          "object": "nora",
+          "subject": "kai",
+          "type": "NOT_ADJ"
+        },
+        {
+          "object": "priya",
+          "subject": "ben",
+          "type": "SAME_FLOOR"
+        },
+        {
+          "object": "june",
+          "subject": "dex",
+          "type": "DIRECT_ABOVE"
+        },
+        {
+          "object": "mabel",
+          "subject": "dex",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "object": "boris",
+          "subject": "gus",
+          "type": "SAME_FLOOR"
+        },
+        {
+          "object": "walt",
+          "subject": "ada",
+          "type": "ADJ"
+        },
+        {
+          "object": "cleo",
+          "subject": "gus",
+          "type": "ADJ"
+        },
+        {
+          "object": "boris",
+          "subject": "felix",
+          "type": "NOT_DIRECT_ABOVE"
+        }
+      ],
+      "seed": 45294,
+      "solution_hash": "sha256:3cc328b536d4819c22ccd0aa62a2fc7053316b0328086908543ce617530547a4"
+    },
+    {
+      "difficulty": {
+        "by_technique": {
+          "T1": 17,
+          "T2": 2,
+          "T3": 0,
+          "T4": 0
+        },
+        "score": 37,
+        "steps": 19,
+        "tmax": "T2"
+      },
+      "generator_version": "0.2.0",
+      "givens": [],
+      "grid": [
+        3,
+        4
+      ],
+      "id": "L46",
+      "residents": [
+        {
+          "attrs": [
+            "dog",
+            "pet"
+          ],
+          "id": "bea"
+        },
+        {
+          "attrs": [],
+          "id": "boris"
+        },
+        {
+          "attrs": [
+            "musician"
+          ],
+          "id": "dex"
+        },
+        {
+          "attrs": [
+            "musician"
+          ],
+          "id": "felix"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "gus"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "june"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "mabel"
+        },
+        {
+          "attrs": [],
+          "id": "nora"
+        },
+        {
+          "attrs": [],
+          "id": "priya"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "rosa"
+        },
+        {
+          "attrs": [
+            "nurse"
+          ],
+          "id": "theo"
+        },
+        {
+          "attrs": [],
+          "id": "walt"
+        }
+      ],
+      "rules": [
+        {
+          "column": 2,
+          "subject": "nora",
+          "type": "COLUMN"
+        },
+        {
+          "floor": 2,
+          "subject": "nora",
+          "type": "FLOOR"
+        },
+        {
+          "attr": "musician",
+          "subject": "theo",
+          "type": "ATTR_ADJ"
+        },
+        {
+          "object": "walt",
+          "subject": "nora",
+          "type": "SAME_FLOOR"
+        },
+        {
+          "object": "nora",
+          "subject": "walt",
+          "type": "NOT_ADJ"
+        },
+        {
+          "object": "walt",
+          "subject": "gus",
+          "type": "LOWER"
+        },
+        {
+          "object": "walt",
+          "subject": "felix",
+          "type": "NOT_DIRECT_ABOVE"
+        },
+        {
+          "object": "june",
+          "subject": "walt",
+          "type": "DIRECT_ABOVE"
+        },
+        {
+          "object": "walt",
+          "subject": "rosa",
+          "type": "ADJ"
+        },
+        {
+          "attr": "dog",
+          "subject": "rosa",
+          "type": "ATTR_SAME_FLOOR"
+        },
+        {
+          "object": "theo",
+          "subject": "bea",
+          "type": "HIGHER"
+        },
+        {
+          "object": "mabel",
+          "subject": "bea",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "object": "boris",
+          "subject": "mabel",
+          "type": "ADJ"
+        },
+        {
+          "object": "rosa",
+          "subject": "dex",
+          "type": "DIRECT_BELOW"
+        }
+      ],
+      "seed": 46098,
+      "solution_hash": "sha256:9885cbc26bc1565f1f731e588c85dec75b5b933fed9394985b9f97db7fd93961"
+    },
+    {
+      "difficulty": {
+        "by_technique": {
+          "T1": 11,
+          "T2": 3,
+          "T3": 33,
+          "T4": 0
+        },
+        "score": 177,
+        "steps": 47,
+        "tmax": "T3"
+      },
+      "generator_version": "0.2.0",
+      "givens": [],
+      "grid": [
+        4,
+        4
+      ],
+      "id": "L47",
+      "residents": [
+        {
+          "attrs": [
+            "musician"
+          ],
+          "id": "ada"
+        },
+        {
+          "attrs": [
+            "dog",
+            "pet"
+          ],
+          "id": "bea"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "ben"
+        },
+        {
+          "attrs": [],
+          "id": "boris"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "cleo"
+        },
+        {
+          "attrs": [
+            "musician"
+          ],
+          "id": "dex"
+        },
+        {
+          "attrs": [
+            "musician"
+          ],
+          "id": "felix"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "gus"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "june"
+        },
+        {
+          "attrs": [
+            "dog",
+            "pet"
+          ],
+          "id": "kai"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "mabel"
+        },
+        {
+          "attrs": [],
+          "id": "nora"
+        },
+        {
+          "attrs": [],
+          "id": "priya"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "rosa"
+        },
+        {
+          "attrs": [
+            "nurse"
+          ],
+          "id": "theo"
+        },
+        {
+          "attrs": [],
+          "id": "walt"
+        }
+      ],
+      "rules": [
+        {
+          "column": 4,
+          "subject": "cleo",
+          "type": "COLUMN"
+        },
+        {
+          "column": 3,
+          "subject": "gus",
+          "type": "COLUMN"
+        },
+        {
+          "object": "walt",
+          "subject": "dex",
+          "type": "LOWER"
+        },
+        {
+          "object": "kai",
+          "subject": "walt",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "object": "priya",
+          "subject": "kai",
+          "type": "SAME_FLOOR"
+        },
+        {
+          "object": "june",
+          "subject": "walt",
+          "type": "SAME_FLOOR"
+        },
+        {
+          "object": "boris",
+          "subject": "kai",
+          "type": "HIGHER"
+        },
+        {
+          "object": "gus",
+          "subject": "kai",
+          "type": "LOWER"
+        },
+        {
+          "object": "felix",
+          "subject": "walt",
+          "type": "DIRECT_ABOVE"
+        },
+        {
+          "object": "theo",
+          "subject": "nora",
+          "type": "ADJ"
+        },
+        {
+          "object": "theo",
+          "subject": "ben",
+          "type": "DIRECT_ABOVE"
+        },
+        {
+          "object": "june",
+          "subject": "bea",
+          "type": "ADJ"
+        },
+        {
+          "object": "cleo",
+          "subject": "june",
+          "type": "DIRECT_ABOVE"
+        },
+        {
+          "object": "rosa",
+          "subject": "bea",
+          "type": "DIRECT_ABOVE"
+        },
+        {
+          "object": "nora",
+          "subject": "kai",
+          "type": "NOT_ADJ"
+        },
+        {
+          "attr": "nurse",
+          "subject": "kai",
+          "type": "ATTR_NOT_ADJ"
+        },
+        {
+          "object": "priya",
+          "subject": "ada",
+          "type": "NOT_DIRECT_ABOVE"
+        }
+      ],
+      "seed": 47107,
+      "solution_hash": "sha256:01fb6076e3a4b4098bddf7dee557ca6c2fc75e8bae80e0c5c1218ccd920f0f77"
+    },
+    {
+      "difficulty": {
+        "by_technique": {
+          "T1": 15,
+          "T2": 1,
+          "T3": 0,
+          "T4": 0
+        },
+        "score": 33,
+        "steps": 16,
+        "tmax": "T2"
+      },
+      "generator_version": "0.2.0",
+      "givens": [],
+      "grid": [
+        3,
+        4
+      ],
+      "id": "L48",
+      "residents": [
+        {
+          "attrs": [
+            "dog",
+            "pet"
+          ],
+          "id": "bea"
+        },
+        {
+          "attrs": [],
+          "id": "boris"
+        },
+        {
+          "attrs": [
+            "musician"
+          ],
+          "id": "dex"
+        },
+        {
+          "attrs": [
+            "musician"
+          ],
+          "id": "felix"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "gus"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "june"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "mabel"
+        },
+        {
+          "attrs": [],
+          "id": "nora"
+        },
+        {
+          "attrs": [],
+          "id": "priya"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "rosa"
+        },
+        {
+          "attrs": [
+            "nurse"
+          ],
+          "id": "theo"
+        },
+        {
+          "attrs": [],
+          "id": "walt"
+        }
+      ],
+      "rules": [
+        {
+          "column": 1,
+          "subject": "june",
+          "type": "COLUMN"
+        },
+        {
+          "floor": 1,
+          "subject": "june",
+          "type": "FLOOR"
+        },
+        {
+          "object": "nora",
+          "subject": "june",
+          "type": "ADJ"
+        },
+        {
+          "object": "felix",
+          "subject": "nora",
+          "type": "DIFF_FLOOR"
+        },
+        {
+          "object": "rosa",
+          "subject": "nora",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "object": "boris",
+          "subject": "rosa",
+          "type": "ADJ"
+        },
+        {
+          "attr": "nurse",
+          "subject": "boris",
+          "type": "ATTR_ADJ"
+        },
+        {
+          "object": "boris",
+          "subject": "walt",
+          "type": "NOT_DIRECT_ABOVE"
+        },
+        {
+          "object": "boris",
+          "subject": "gus",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "attr": "chef",
+          "subject": "felix",
+          "type": "ATTR_SAME_FLOOR"
+        },
+        {
+          "object": "dex",
+          "subject": "felix",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "object": "priya",
+          "subject": "dex",
+          "type": "ADJ"
+        },
+        {
+          "object": "priya",
+          "subject": "mabel",
+          "type": "LOWER"
+        }
+      ],
+      "seed": 48291,
+      "solution_hash": "sha256:064079a5e97b3f7f3510a4fa184ce434ace2e040183cabefeada28560310c202"
+    },
+    {
+      "difficulty": {
+        "by_technique": {
+          "T1": 10,
+          "T2": 5,
+          "T3": 47,
+          "T4": 0
+        },
+        "score": 236,
+        "steps": 62,
+        "tmax": "T3"
+      },
+      "generator_version": "0.2.0",
+      "givens": [],
+      "grid": [
+        4,
+        4
+      ],
+      "id": "L49",
+      "residents": [
+        {
+          "attrs": [
+            "musician"
+          ],
+          "id": "ada"
+        },
+        {
+          "attrs": [
+            "dog",
+            "pet"
+          ],
+          "id": "bea"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "ben"
+        },
+        {
+          "attrs": [],
+          "id": "boris"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "cleo"
+        },
+        {
+          "attrs": [
+            "musician"
+          ],
+          "id": "dex"
+        },
+        {
+          "attrs": [
+            "musician"
+          ],
+          "id": "felix"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "gus"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "june"
+        },
+        {
+          "attrs": [
+            "dog",
+            "pet"
+          ],
+          "id": "kai"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "mabel"
+        },
+        {
+          "attrs": [],
+          "id": "nora"
+        },
+        {
+          "attrs": [],
+          "id": "priya"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "rosa"
+        },
+        {
+          "attrs": [
+            "nurse"
+          ],
+          "id": "theo"
+        },
+        {
+          "attrs": [],
+          "id": "walt"
+        }
+      ],
+      "rules": [
+        {
+          "floor": 1,
+          "subject": "ada",
+          "type": "FLOOR"
+        },
+        {
+          "column": 2,
+          "subject": "walt",
+          "type": "COLUMN"
+        },
+        {
+          "object": "boris",
+          "subject": "dex",
+          "type": "HIGHER"
+        },
+        {
+          "object": "walt",
+          "subject": "bea",
+          "type": "HIGHER"
+        },
+        {
+          "object": "rosa",
+          "subject": "theo",
+          "type": "HIGHER"
+        },
+        {
+          "object": "kai",
+          "subject": "cleo",
+          "type": "HIGHER"
+        },
+        {
+          "object": "cleo",
+          "subject": "felix",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "object": "gus",
+          "subject": "dex",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "object": "nora",
+          "subject": "rosa",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "object": "bea",
+          "subject": "felix",
+          "type": "DIRECT_ABOVE"
+        },
+        {
+          "attr": "dog",
+          "subject": "gus",
+          "type": "ATTR_ADJ"
+        },
+        {
+          "object": "june",
+          "subject": "dex",
+          "type": "DIFF_FLOOR"
+        },
+        {
+          "object": "priya",
+          "subject": "ada",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "object": "ada",
+          "subject": "mabel",
+          "type": "ADJ"
+        },
+        {
+          "attr": "cat",
+          "subject": "walt",
+          "type": "ATTR_ADJ"
+        },
+        {
+          "object": "gus",
+          "subject": "nora",
+          "type": "NOT_ADJ"
+        },
+        {
+          "attr": "cat",
+          "subject": "nora",
+          "type": "ATTR_NOT_ADJ"
+        },
+        {
+          "object": "felix",
+          "subject": "gus",
+          "type": "NOT_ADJ"
+        }
+      ],
+      "seed": 49490,
+      "solution_hash": "sha256:2ec00c4c441cab5661db81f26adeef73278dbe984cd881d151bae9fe3395faf6"
+    },
+    {
+      "difficulty": {
+        "by_technique": {
+          "T1": 16,
+          "T2": 1,
+          "T3": 0,
+          "T4": 0
+        },
+        "score": 34,
+        "steps": 17,
+        "tmax": "T2"
+      },
+      "generator_version": "0.2.0",
+      "givens": [
+        {
+          "at": [
+            1,
+            2
+          ],
+          "resident": "boris"
+        }
+      ],
+      "grid": [
+        3,
+        4
+      ],
+      "id": "L50",
+      "residents": [
+        {
+          "attrs": [
+            "dog",
+            "pet"
+          ],
+          "id": "bea"
+        },
+        {
+          "attrs": [],
+          "id": "boris"
+        },
+        {
+          "attrs": [
+            "musician"
+          ],
+          "id": "dex"
+        },
+        {
+          "attrs": [
+            "musician"
+          ],
+          "id": "felix"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "gus"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "june"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "mabel"
+        },
+        {
+          "attrs": [],
+          "id": "nora"
+        },
+        {
+          "attrs": [],
+          "id": "priya"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "rosa"
+        },
+        {
+          "attrs": [
+            "nurse"
+          ],
+          "id": "theo"
+        },
+        {
+          "attrs": [],
+          "id": "walt"
+        }
+      ],
+      "rules": [
+        {
+          "floor": 1,
+          "subject": "theo",
+          "type": "FLOOR"
+        },
+        {
+          "column": 1,
+          "subject": "june",
+          "type": "COLUMN"
+        },
+        {
+          "column": 1,
+          "subject": "theo",
+          "type": "COLUMN"
+        },
+        {
+          "object": "theo",
+          "subject": "gus",
+          "type": "SAME_FLOOR"
+        },
+        {
+          "object": "gus",
+          "subject": "boris",
+          "type": "NOT_ADJ"
+        },
+        {
+          "object": "rosa",
+          "subject": "gus",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "object": "felix",
+          "subject": "rosa",
+          "type": "NOT_ADJ"
+        },
+        {
+          "object": "rosa",
+          "subject": "june",
+          "type": "SAME_FLOOR"
+        },
+        {
+          "object": "rosa",
+          "subject": "priya",
+          "type": "NOT_ADJ"
+        },
+        {
+          "object": "rosa",
+          "subject": "priya",
+          "type": "SAME_FLOOR"
+        },
+        {
+          "object": "mabel",
+          "subject": "priya",
+          "type": "NOT_ADJ"
+        },
+        {
+          "object": "bea",
+          "subject": "priya",
+          "type": "HIGHER"
+        },
+        {
+          "object": "priya",
+          "subject": "dex",
+          "type": "DIRECT_ABOVE"
+        },
+        {
+          "object": "walt",
+          "subject": "june",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "object": "nora",
+          "subject": "felix",
+          "type": "NOT_DIRECT_ABOVE"
+        }
+      ],
+      "seed": 50292,
+      "solution_hash": "sha256:a95db7c8b01e65c2c4a87df6bd0b5f6021306910a92bc25a2b32fe8caefd7cb3"
+    },
+    {
+      "difficulty": {
+        "by_technique": {
+          "T1": 11,
+          "T2": 1,
+          "T3": 0,
+          "T4": 0
+        },
+        "score": 27.5,
+        "steps": 12,
+        "tmax": "T2"
+      },
+      "generator_version": "0.2.0",
+      "givens": [
+        {
+          "at": [
+            3,
+            1
+          ],
+          "resident": "priya"
+        }
+      ],
+      "grid": [
+        3,
+        3
+      ],
+      "id": "L51",
+      "residents": [
+        {
+          "attrs": [],
+          "id": "boris"
+        },
+        {
+          "attrs": [
+            "musician"
+          ],
+          "id": "dex"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "gus"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "june"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "mabel"
+        },
+        {
+          "attrs": [],
+          "id": "nora"
+        },
+        {
+          "attrs": [],
+          "id": "priya"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "rosa"
+        }
+      ],
+      "rules": [
+        {
+          "floor": 2,
+          "subject": "nora",
+          "type": "FLOOR"
+        },
+        {
+          "column": 2,
+          "subject": "june",
+          "type": "COLUMN"
+        },
+        {
+          "column": 3,
+          "subject": "dex",
+          "type": "COLUMN"
+        },
+        {
+          "negate": true,
+          "subject": "nora",
+          "type": "END"
+        },
+        {
+          "object": "dex",
+          "subject": "nora",
+          "type": "ADJ"
+        },
+        {
+          "subject": "nora",
+          "type": "EMPTY"
+        },
+        {
+          "object": "mabel",
+          "subject": "dex",
+          "type": "DIRECT_ABOVE"
+        },
+        {
+          "object": "mabel",
+          "subject": "boris",
+          "type": "SAME_FLOOR"
+        },
+        {
+          "attr": "pet",
+          "subject": "boris",
+          "type": "ATTR_NOT_ADJ"
+        },
+        {
+          "object": "rosa",
+          "subject": "mabel",
+          "type": "DIFF_FLOOR"
+        }
+      ],
+      "seed": 51010,
+      "solution_hash": "sha256:4b4af1e9862035086084d96137c17b2278f6690624d640854af8a41a2e79eb2c"
+    },
+    {
+      "difficulty": {
+        "by_technique": {
+          "T1": 13,
+          "T2": 1,
+          "T3": 6,
+          "T4": 0
+        },
+        "score": 65,
+        "steps": 20,
+        "tmax": "T3"
+      },
+      "generator_version": "0.2.0",
+      "givens": [
+        {
+          "at": [
+            1,
+            3
+          ],
+          "resident": "walt"
+        }
+      ],
+      "grid": [
+        3,
+        4
+      ],
+      "id": "L52",
+      "residents": [
+        {
+          "attrs": [],
+          "id": "boris"
+        },
+        {
+          "attrs": [
+            "musician"
+          ],
+          "id": "dex"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "gus"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "june"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "mabel"
+        },
+        {
+          "attrs": [],
+          "id": "nora"
+        },
+        {
+          "attrs": [],
+          "id": "priya"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "rosa"
+        },
+        {
+          "attrs": [
+            "nurse"
+          ],
+          "id": "theo"
+        },
+        {
+          "attrs": [],
+          "id": "walt"
+        }
+      ],
+      "rules": [
+        {
+          "column": 2,
+          "subject": "mabel",
+          "type": "COLUMN"
+        },
+        {
+          "attr": "nurse",
+          "subject": "boris",
+          "type": "ATTR_ADJ"
+        },
+        {
+          "object": "boris",
+          "subject": "rosa",
+          "type": "DIRECT_ABOVE"
+        },
+        {
+          "object": "priya",
+          "subject": "rosa",
+          "type": "SAME_FLOOR"
+        },
+        {
+          "object": "nora",
+          "subject": "mabel",
+          "type": "DIRECT_ABOVE"
+        },
+        {
+          "object": "boris",
+          "subject": "mabel",
+          "type": "ADJ"
+        },
+        {
+          "attr": "musician",
+          "subject": "gus",
+          "type": "ATTR_SAME_FLOOR"
+        },
+        {
+          "object": "mabel",
+          "subject": "june",
+          "type": "DIRECT_ABOVE"
+        },
+        {
+          "object": "theo",
+          "subject": "priya",
+          "type": "NOT_DIRECT_ABOVE"
+        },
+        {
+          "object": "gus",
+          "subject": "nora",
+          "type": "NOT_ADJ"
+        }
+      ],
+      "seed": 52098,
+      "solution_hash": "sha256:62b9c1d832c77ee2758ec8f103afafd31385d471b87b39903d6252697d12cc2f"
+    },
+    {
+      "difficulty": {
+        "by_technique": {
+          "T1": 11,
+          "T2": 1,
+          "T3": 0,
+          "T4": 0
+        },
+        "score": 27.5,
+        "steps": 12,
+        "tmax": "T2"
+      },
+      "generator_version": "0.2.0",
+      "givens": [],
+      "grid": [
+        3,
+        3
+      ],
+      "id": "L53",
+      "residents": [
+        {
+          "attrs": [],
+          "id": "boris"
+        },
+        {
+          "attrs": [
+            "musician"
+          ],
+          "id": "dex"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "gus"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "june"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "mabel"
+        },
+        {
+          "attrs": [],
+          "id": "nora"
+        },
+        {
+          "attrs": [],
+          "id": "priya"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "rosa"
+        },
+        {
+          "attrs": [
+            "nurse"
+          ],
+          "id": "theo"
+        }
+      ],
+      "rules": [
+        {
+          "column": 3,
+          "subject": "dex",
+          "type": "COLUMN"
+        },
+        {
+          "floor": 3,
+          "subject": "dex",
+          "type": "FLOOR"
+        },
+        {
+          "attr": "musician",
+          "subject": "gus",
+          "type": "ATTR_ADJ"
+        },
+        {
+          "object": "gus",
+          "subject": "june",
+          "type": "SAME_FLOOR"
+        },
+        {
+          "object": "theo",
+          "subject": "gus",
+          "type": "DIRECT_ABOVE"
+        },
+        {
+          "attr": "nurse",
+          "subject": "boris",
+          "type": "ATTR_NOT_ADJ"
+        },
+        {
+          "object": "mabel",
+          "subject": "theo",
+          "type": "DIRECT_ABOVE"
+        },
+        {
+          "object": "priya",
+          "subject": "mabel",
+          "type": "LOWER"
+        },
+        {
+          "object": "priya",
+          "subject": "june",
+          "type": "NOT_DIRECT_ABOVE"
+        },
+        {
+          "object": "nora",
+          "subject": "priya",
+          "type": "DIRECT_ABOVE"
+        }
+      ],
+      "seed": 53002,
+      "solution_hash": "sha256:5b226645017434eb03748813f306ff5f6ba910c187b383e7c60b0deafabc1a83"
+    },
+    {
+      "difficulty": {
+        "by_technique": {
+          "T1": 10,
+          "T2": 7,
+          "T3": 34,
+          "T4": 0
+        },
+        "score": 188,
+        "steps": 51,
+        "tmax": "T3"
+      },
+      "generator_version": "0.2.0",
+      "givens": [],
+      "grid": [
+        4,
+        4
+      ],
+      "id": "L54",
+      "residents": [
+        {
+          "attrs": [
+            "musician"
+          ],
+          "id": "ada"
+        },
+        {
+          "attrs": [
+            "dog",
+            "pet"
+          ],
+          "id": "bea"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "ben"
+        },
+        {
+          "attrs": [],
+          "id": "boris"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "cleo"
+        },
+        {
+          "attrs": [
+            "musician"
+          ],
+          "id": "dex"
+        },
+        {
+          "attrs": [
+            "musician"
+          ],
+          "id": "felix"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "gus"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "june"
+        },
+        {
+          "attrs": [
+            "dog",
+            "pet"
+          ],
+          "id": "kai"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "mabel"
+        },
+        {
+          "attrs": [],
+          "id": "nora"
+        },
+        {
+          "attrs": [],
+          "id": "priya"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "rosa"
+        },
+        {
+          "attrs": [
+            "nurse"
+          ],
+          "id": "theo"
+        },
+        {
+          "attrs": [],
+          "id": "walt"
+        }
+      ],
+      "rules": [
+        {
+          "column": 3,
+          "subject": "ben",
+          "type": "COLUMN"
+        },
+        {
+          "negate": true,
+          "subject": "rosa",
+          "type": "END"
+        },
+        {
+          "column": 3,
+          "subject": "june",
+          "type": "COLUMN"
+        },
+        {
+          "object": "felix",
+          "subject": "cleo",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "object": "felix",
+          "subject": "kai",
+          "type": "ADJ"
+        },
+        {
+          "object": "gus",
+          "subject": "kai",
+          "type": "HIGHER"
+        },
+        {
+          "object": "ben",
+          "subject": "theo",
+          "type": "SAME_FLOOR"
+        },
+        {
+          "object": "boris",
+          "subject": "ben",
+          "type": "HIGHER"
+        },
+        {
+          "object": "walt",
+          "subject": "theo",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "object": "ada",
+          "subject": "cleo",
+          "type": "ADJ"
+        },
+        {
+          "object": "dex",
+          "subject": "felix",
+          "type": "ADJ"
+        },
+        {
+          "object": "theo",
+          "subject": "kai",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "object": "mabel",
+          "subject": "felix",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "object": "bea",
+          "subject": "mabel",
+          "type": "SAME_FLOOR"
+        },
+        {
+          "object": "nora",
+          "subject": "walt",
+          "type": "ADJ"
+        },
+        {
+          "object": "nora",
+          "subject": "june",
+          "type": "NOT_ADJ"
+        }
+      ],
+      "seed": 54100,
+      "solution_hash": "sha256:8c05a86f1a56b50fdddac987e5d681dc9560e2da3ef22a35ba5f9e832195237f"
+    },
+    {
+      "difficulty": {
+        "by_technique": {
+          "T1": 15,
+          "T2": 4,
+          "T3": 11,
+          "T4": 1
+        },
+        "score": 111,
+        "steps": 31,
+        "tmax": "T4"
+      },
+      "generator_version": "0.2.0",
+      "givens": [],
+      "grid": [
+        3,
+        4
+      ],
+      "id": "L55",
+      "residents": [
+        {
+          "attrs": [
+            "dog",
+            "pet"
+          ],
+          "id": "bea"
+        },
+        {
+          "attrs": [],
+          "id": "boris"
+        },
+        {
+          "attrs": [
+            "musician"
+          ],
+          "id": "dex"
+        },
+        {
+          "attrs": [
+            "musician"
+          ],
+          "id": "felix"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "gus"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "june"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "mabel"
+        },
+        {
+          "attrs": [],
+          "id": "nora"
+        },
+        {
+          "attrs": [],
+          "id": "priya"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "rosa"
+        },
+        {
+          "attrs": [
+            "nurse"
+          ],
+          "id": "theo"
+        },
+        {
+          "attrs": [],
+          "id": "walt"
+        }
+      ],
+      "rules": [
+        {
+          "floor": 2,
+          "subject": "june",
+          "type": "FLOOR"
+        },
+        {
+          "negate": true,
+          "subject": "nora",
+          "type": "END"
+        },
+        {
+          "column": 3,
+          "subject": "boris",
+          "type": "COLUMN"
+        },
+        {
+          "object": "felix",
+          "subject": "boris",
+          "type": "SAME_FLOOR"
+        },
+        {
+          "object": "priya",
+          "subject": "theo",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "attr": "nurse",
+          "subject": "gus",
+          "type": "ATTR_ADJ"
+        },
+        {
+          "object": "rosa",
+          "subject": "dex",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "object": "rosa",
+          "subject": "walt",
+          "type": "SAME_FLOOR"
+        },
+        {
+          "object": "boris",
+          "subject": "rosa",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "object": "mabel",
+          "subject": "dex",
+          "type": "NOT_ADJ"
+        },
+        {
+          "object": "theo",
+          "subject": "dex",
+          "type": "NOT_ADJ"
+        },
+        {
+          "object": "boris",
+          "subject": "felix",
+          "type": "NOT_ADJ"
+        },
+        {
+          "object": "priya",
+          "subject": "walt",
+          "type": "NOT_ADJ"
+        }
+      ],
+      "seed": 55433,
+      "solution_hash": "sha256:0ca38e2de975d3fc8e43121709d4da66143d3e50d713cb9159c0b0090242f42b"
+    },
+    {
+      "difficulty": {
+        "by_technique": {
+          "T1": 12,
+          "T2": 1,
+          "T3": 0,
+          "T4": 0
+        },
+        "score": 28.5,
+        "steps": 13,
+        "tmax": "T2"
+      },
+      "generator_version": "0.2.0",
+      "givens": [],
+      "grid": [
+        3,
+        3
+      ],
+      "id": "L56",
+      "residents": [
+        {
+          "attrs": [],
+          "id": "boris"
+        },
+        {
+          "attrs": [
+            "musician"
+          ],
+          "id": "dex"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "gus"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "june"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "mabel"
+        },
+        {
+          "attrs": [],
+          "id": "nora"
+        },
+        {
+          "attrs": [],
+          "id": "priya"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "rosa"
+        },
+        {
+          "attrs": [
+            "nurse"
+          ],
+          "id": "theo"
+        }
+      ],
+      "rules": [
+        {
+          "column": 1,
+          "subject": "dex",
+          "type": "COLUMN"
+        },
+        {
+          "negate": true,
+          "subject": "theo",
+          "type": "END"
+        },
+        {
+          "floor": 2,
+          "subject": "mabel",
+          "type": "FLOOR"
+        },
+        {
+          "column": 2,
+          "subject": "mabel",
+          "type": "COLUMN"
+        },
+        {
+          "object": "dex",
+          "subject": "mabel",
+          "type": "LOWER"
+        },
+        {
+          "attr": "cat",
+          "subject": "dex",
+          "type": "ATTR_ADJ"
+        },
+        {
+          "object": "dex",
+          "subject": "rosa",
+          "type": "SAME_FLOOR"
+        },
+        {
+          "object": "priya",
+          "subject": "dex",
+          "type": "NOT_DIRECT_ABOVE"
+        },
+        {
+          "object": "theo",
+          "subject": "priya",
+          "type": "DIFF_FLOOR"
+        },
+        {
+          "object": "gus",
+          "subject": "theo",
+          "type": "DIFF_FLOOR"
+        },
+        {
+          "object": "gus",
+          "subject": "boris",
+          "type": "DIRECT_BELOW"
+        }
+      ],
+      "seed": 56194,
+      "solution_hash": "sha256:13bbaff98de77184f4fd8a7440897f49b6a79d37ea7125a53c787e4682a6fb20"
+    },
+    {
+      "difficulty": {
+        "by_technique": {
+          "T1": 15,
+          "T2": 8,
+          "T3": 33,
+          "T4": 0
+        },
+        "score": 191,
+        "steps": 56,
+        "tmax": "T3"
+      },
+      "generator_version": "0.2.0",
+      "givens": [],
+      "grid": [
+        4,
+        4
+      ],
+      "id": "L57",
+      "residents": [
+        {
+          "attrs": [
+            "musician"
+          ],
+          "id": "ada"
+        },
+        {
+          "attrs": [
+            "dog",
+            "pet"
+          ],
+          "id": "bea"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "ben"
+        },
+        {
+          "attrs": [],
+          "id": "boris"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "cleo"
+        },
+        {
+          "attrs": [
+            "musician"
+          ],
+          "id": "dex"
+        },
+        {
+          "attrs": [
+            "musician"
+          ],
+          "id": "felix"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "gus"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "june"
+        },
+        {
+          "attrs": [
+            "dog",
+            "pet"
+          ],
+          "id": "kai"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "mabel"
+        },
+        {
+          "attrs": [],
+          "id": "nora"
+        },
+        {
+          "attrs": [],
+          "id": "priya"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "rosa"
+        },
+        {
+          "attrs": [
+            "nurse"
+          ],
+          "id": "theo"
+        },
+        {
+          "attrs": [],
+          "id": "walt"
+        }
+      ],
+      "rules": [
+        {
+          "negate": true,
+          "subject": "dex",
+          "type": "END"
+        },
+        {
+          "negate": true,
+          "subject": "boris",
+          "type": "END"
+        },
+        {
+          "column": 2,
+          "subject": "priya",
+          "type": "COLUMN"
+        },
+        {
+          "object": "ben",
+          "subject": "walt",
+          "type": "HIGHER"
+        },
+        {
+          "object": "ben",
+          "subject": "cleo",
+          "type": "SAME_FLOOR"
+        },
+        {
+          "object": "ada",
+          "subject": "dex",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "object": "rosa",
+          "subject": "ada",
+          "type": "ADJ"
+        },
+        {
+          "object": "priya",
+          "subject": "mabel",
+          "type": "SAME_FLOOR"
+        },
+        {
+          "object": "mabel",
+          "subject": "june",
+          "type": "HIGHER"
+        },
+        {
+          "object": "ben",
+          "subject": "theo",
+          "type": "ADJ"
+        },
+        {
+          "object": "cleo",
+          "subject": "ada",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "attr": "musician",
+          "subject": "felix",
+          "type": "ATTR_ADJ"
+        },
+        {
+          "object": "ada",
+          "subject": "june",
+          "type": "ADJ"
+        },
+        {
+          "attr": "cat",
+          "subject": "bea",
+          "type": "ATTR_NOT_ADJ"
+        },
+        {
+          "object": "gus",
+          "subject": "kai",
+          "type": "ADJ"
+        },
+        {
+          "object": "nora",
+          "subject": "walt",
+          "type": "NOT_DIRECT_ABOVE"
+        },
+        {
+          "attr": "chef",
+          "subject": "boris",
+          "type": "ATTR_NOT_ADJ"
+        },
+        {
+          "object": "bea",
+          "subject": "ben",
+          "type": "NOT_DIRECT_ABOVE"
+        }
+      ],
+      "seed": 57203,
+      "solution_hash": "sha256:3e5948f84a10390813d474dfe3fe029cab262fe7b36da49752769a211d58cd24"
+    },
+    {
+      "difficulty": {
+        "by_technique": {
+          "T1": 18,
+          "T2": 6,
+          "T3": 23,
+          "T4": 0
+        },
+        "score": 150,
+        "steps": 47,
+        "tmax": "T3"
+      },
+      "generator_version": "0.2.0",
+      "givens": [],
+      "grid": [
+        4,
+        4
+      ],
+      "id": "L58",
+      "residents": [
+        {
+          "attrs": [
+            "musician"
+          ],
+          "id": "ada"
+        },
+        {
+          "attrs": [
+            "dog",
+            "pet"
+          ],
+          "id": "bea"
+        },
+        {
+          "attrs": [],
+          "id": "boris"
+        },
+        {
+          "attrs": [
+            "musician"
+          ],
+          "id": "dex"
+        },
+        {
+          "attrs": [
+            "musician"
+          ],
+          "id": "felix"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "gus"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "june"
+        },
+        {
+          "attrs": [
+            "dog",
+            "pet"
+          ],
+          "id": "kai"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "mabel"
+        },
+        {
+          "attrs": [],
+          "id": "nora"
+        },
+        {
+          "attrs": [],
+          "id": "priya"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "rosa"
+        },
+        {
+          "attrs": [
+            "nurse"
+          ],
+          "id": "theo"
+        },
+        {
+          "attrs": [],
+          "id": "walt"
+        }
+      ],
+      "rules": [
+        {
+          "negate": true,
+          "subject": "boris",
+          "type": "END"
+        },
+        {
+          "column": 3,
+          "subject": "priya",
+          "type": "COLUMN"
+        },
+        {
+          "object": "june",
+          "subject": "dex",
+          "type": "HIGHER"
+        },
+        {
+          "object": "june",
+          "subject": "nora",
+          "type": "SAME_FLOOR"
+        },
+        {
+          "object": "kai",
+          "subject": "nora",
+          "type": "ADJ"
+        },
+        {
+          "object": "ada",
+          "subject": "nora",
+          "type": "DIRECT_ABOVE"
+        },
+        {
+          "object": "walt",
+          "subject": "ada",
+          "type": "ADJ"
+        },
+        {
+          "object": "gus",
+          "subject": "dex",
+          "type": "HIGHER"
+        },
+        {
+          "object": "priya",
+          "subject": "nora",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "object": "dex",
+          "subject": "boris",
+          "type": "DIRECT_ABOVE"
+        },
+        {
+          "attr": "cat",
+          "subject": "boris",
+          "type": "ATTR_NOT_ADJ"
+        },
+        {
+          "attr": "pet",
+          "subject": "bea",
+          "type": "ATTR_ADJ"
+        },
+        {
+          "attr": "cat",
+          "subject": "rosa",
+          "type": "ATTR_ADJ"
+        },
+        {
+          "object": "nora",
+          "subject": "bea",
+          "type": "ADJ"
+        },
+        {
+          "attr": "musician",
+          "subject": "ada",
+          "type": "ATTR_ADJ"
+        },
+        {
+          "attr": "nurse",
+          "subject": "boris",
+          "type": "ATTR_ADJ"
+        },
+        {
+          "attr": "chef",
+          "subject": "walt",
+          "type": "ATTR_NOT_ADJ"
+        }
+      ],
+      "seed": 58523,
+      "solution_hash": "sha256:50fb968c8fa38114d614c9b7697b55385a54b2dc8ab2a79edad0f9f211d53838"
+    },
+    {
+      "difficulty": {
+        "by_technique": {
+          "T1": 19,
+          "T2": 6,
+          "T3": 46,
+          "T4": 0
+        },
+        "score": 245,
+        "steps": 71,
+        "tmax": "T3"
+      },
+      "generator_version": "0.2.0",
+      "givens": [],
+      "grid": [
+        4,
+        5
+      ],
+      "id": "L59",
+      "residents": [
+        {
+          "attrs": [
+            "musician"
+          ],
+          "id": "ada"
+        },
+        {
+          "attrs": [
+            "dog",
+            "pet"
+          ],
+          "id": "bea"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "ben"
+        },
+        {
+          "attrs": [],
+          "id": "boris"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "cleo"
+        },
+        {
+          "attrs": [
+            "musician"
+          ],
+          "id": "dex"
+        },
+        {
+          "attrs": [
+            "musician"
+          ],
+          "id": "felix"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "gus"
+        },
+        {
+          "attrs": [],
+          "id": "ivy"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "june"
+        },
+        {
+          "attrs": [
+            "dog",
+            "pet"
+          ],
+          "id": "kai"
+        },
+        {
+          "attrs": [],
+          "id": "lena"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "mabel"
+        },
+        {
+          "attrs": [],
+          "id": "nora"
+        },
+        {
+          "attrs": [
+            "nurse"
+          ],
+          "id": "omar"
+        },
+        {
+          "attrs": [],
+          "id": "priya"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "rosa"
+        },
+        {
+          "attrs": [],
+          "id": "sam"
+        },
+        {
+          "attrs": [
+            "nurse"
+          ],
+          "id": "theo"
+        },
+        {
+          "attrs": [],
+          "id": "walt"
+        }
+      ],
+      "rules": [
+        {
+          "column": 2,
+          "subject": "june",
+          "type": "COLUMN"
+        },
+        {
+          "object": "nora",
+          "subject": "ada",
+          "type": "HIGHER"
+        },
+        {
+          "object": "priya",
+          "subject": "ivy",
+          "type": "HIGHER"
+        },
+        {
+          "object": "priya",
+          "subject": "boris",
+          "type": "SAME_FLOOR"
+        },
+        {
+          "object": "june",
+          "subject": "cleo",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "object": "boris",
+          "subject": "walt",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "object": "walt",
+          "subject": "cleo",
+          "type": "ADJ"
+        },
+        {
+          "object": "ivy",
+          "subject": "theo",
+          "type": "DIRECT_ABOVE"
+        },
+        {
+          "object": "theo",
+          "subject": "mabel",
+          "type": "ADJ"
+        },
+        {
+          "object": "mabel",
+          "subject": "kai",
+          "type": "SAME_FLOOR"
+        },
+        {
+          "attr": "cat",
+          "subject": "gus",
+          "type": "ATTR_ADJ"
+        },
+        {
+          "object": "lena",
+          "subject": "mabel",
+          "type": "DIRECT_ABOVE"
+        },
+        {
+          "object": "lena",
+          "subject": "ben",
+          "type": "SAME_FLOOR"
+        },
+        {
+          "object": "ivy",
+          "subject": "sam",
+          "type": "HIGHER"
+        },
+        {
+          "object": "walt",
+          "subject": "nora",
+          "type": "ADJ"
+        },
+        {
+          "object": "ada",
+          "subject": "boris",
+          "type": "NOT_ADJ"
+        },
+        {
+          "attr": "cat",
+          "subject": "dex",
+          "type": "ATTR_ADJ"
+        },
+        {
+          "object": "nora",
+          "subject": "omar",
+          "type": "NOT_DIRECT_ABOVE"
+        },
+        {
+          "attr": "chef",
+          "subject": "rosa",
+          "type": "ATTR_SAME_FLOOR"
+        },
+        {
+          "object": "ivy",
+          "subject": "felix",
+          "type": "ADJ"
+        },
+        {
+          "object": "priya",
+          "subject": "gus",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "object": "bea",
+          "subject": "ada",
+          "type": "NOT_ADJ"
+        },
+        {
+          "object": "bea",
+          "subject": "ivy",
+          "type": "NOT_DIRECT_ABOVE"
+        },
+        {
+          "object": "bea",
+          "subject": "felix",
+          "type": "NOT_DIRECT_ABOVE"
+        },
+        {
+          "object": "bea",
+          "subject": "lena",
+          "type": "NOT_DIRECT_ABOVE"
+        },
+        {
+          "attr": "musician",
+          "subject": "lena",
+          "type": "ATTR_NOT_ADJ"
+        },
+        {
+          "object": "dex",
+          "subject": "sam",
+          "type": "NOT_ADJ"
+        }
+      ],
+      "seed": 61018,
+      "solution_hash": "sha256:fc0d6209ecccdd5bfe3c40f067c7830e0e412d19478416ca8b5e9cce26738e68"
+    },
+    {
+      "difficulty": {
+        "by_technique": {
+          "T1": 18,
+          "T2": 2,
+          "T3": 0,
+          "T4": 0
+        },
+        "score": 38,
+        "steps": 20,
+        "tmax": "T2"
+      },
+      "generator_version": "0.2.0",
+      "givens": [],
+      "grid": [
+        3,
+        4
+      ],
+      "id": "L60",
+      "residents": [
+        {
+          "attrs": [
+            "dog",
+            "pet"
+          ],
+          "id": "bea"
+        },
+        {
+          "attrs": [],
+          "id": "boris"
+        },
+        {
+          "attrs": [
+            "musician"
+          ],
+          "id": "dex"
+        },
+        {
+          "attrs": [
+            "musician"
+          ],
+          "id": "felix"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "gus"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "june"
+        },
+        {
+          "attrs": [
+            "cat",
+            "pet"
+          ],
+          "id": "mabel"
+        },
+        {
+          "attrs": [],
+          "id": "nora"
+        },
+        {
+          "attrs": [],
+          "id": "priya"
+        },
+        {
+          "attrs": [
+            "chef"
+          ],
+          "id": "rosa"
+        },
+        {
+          "attrs": [
+            "nurse"
+          ],
+          "id": "theo"
+        },
+        {
+          "attrs": [],
+          "id": "walt"
+        }
+      ],
+      "rules": [
+        {
+          "column": 1,
+          "subject": "felix",
+          "type": "COLUMN"
+        },
+        {
+          "negate": false,
+          "subject": "theo",
+          "type": "END"
+        },
+        {
+          "column": 2,
+          "subject": "bea",
+          "type": "COLUMN"
+        },
+        {
+          "floor": 1,
+          "subject": "felix",
+          "type": "FLOOR"
+        },
+        {
+          "object": "priya",
+          "subject": "felix",
+          "type": "ADJ"
+        },
+        {
+          "object": "june",
+          "subject": "felix",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "object": "june",
+          "subject": "mabel",
+          "type": "LOWER"
+        },
+        {
+          "object": "june",
+          "subject": "boris",
+          "type": "DIFF_FLOOR"
+        },
+        {
+          "object": "walt",
+          "subject": "june",
+          "type": "DIRECT_BELOW"
+        },
+        {
+          "object": "gus",
+          "subject": "june",
+          "type": "SAME_FLOOR"
+        },
+        {
+          "object": "june",
+          "subject": "theo",
+          "type": "SAME_FLOOR"
+        },
+        {
+          "attr": "chef",
+          "subject": "theo",
+          "type": "ATTR_NOT_ADJ"
+        },
+        {
+          "attr": "dog",
+          "subject": "dex",
+          "type": "ATTR_ADJ"
+        },
+        {
+          "object": "mabel",
+          "subject": "nora",
+          "type": "NOT_DIRECT_ABOVE"
+        },
+        {
+          "object": "mabel",
+          "subject": "rosa",
+          "type": "SAME_FLOOR"
+        }
+      ],
+      "seed": 60001,
+      "solution_hash": "sha256:9588c92b712e808497297257151dabb714e7c37f4992129869af0210fe12cacc"
     }
-  ]
+  ],
+  "pack_key": "curated-001",
+  "version": 2
 }
