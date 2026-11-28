@@ -38,7 +38,7 @@ final class LevelStore: ObservableObject {
     /// Highest level number solved (levels unlock in order, so this is the player's progress).
     var highestCompleted: Int { completed.compactMap(LevelStore.number).max() ?? 0 }
 
-    static func number(_ id: String) -> Int? { Int(id.dropFirst()) }
+    nonisolated static func number(_ id: String) -> Int? { Int(id.dropFirst()) }
 
     /// Progress from the server (another device, or a reinstall): mark everything up to it solved. Never goes down.
     func restore(upTo highest: Int) {
