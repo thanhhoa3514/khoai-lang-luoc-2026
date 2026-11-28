@@ -299,7 +299,7 @@ struct UnitCell: View {
             return true
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Unit \(model.puzzle.grid.label(index)), \(r.map { "\(model.spoken($0)), \(moodWord(model.mood($0)))" } ?? (model.ruledOut(index) ? "ruled out" : "empty"))")
+        .accessibilityLabel("Unit \(model.puzzle.grid.label(index)), \(r.map { "\(model.spoken($0)), \(moodWord(model.mood($0)))" } ?? (model.ruledOut(index) ? "ruled out" : "empty"))\(lit ? ", suggested" : "")")
         .accessibilityAddTraits(.isButton)
         .accessibilityAction(named: "Send back to tray") {
             if let r, !model.isGiven(r) { model.remove(r) }

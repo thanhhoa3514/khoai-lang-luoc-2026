@@ -1,0 +1,156 @@
+import XCTest
+
+/// Screenshots of every main screen in light, dark and large text, plus Apple's accessibility audit
+/// (contrast, clipped text, small hit areas, missing labels). Nothing here fails on looks: CI uploads the
+/// pictures and audit reports as the `screenshots` artifact for review. Failures mean a screen didn't open.
+final class ScreenshotTests: XCTestCase {
+    private let variants: [(name: String, args: [String])] = [("light", []), ("dark", ["-uiDark"]), ("large", ["-uiLargeText"])]
+
+    override func setUp() {
+        continueAfterFailure = true
+    }
+
+    // MARK: Screens
+
+    func testHome() {
+        each(["-uiCompleted", "12"]) { app, tag in
+            XCTAssert(app.navigationBars["Good Neighbors"].waitForExistence(timeout: 10))
+            shot(app, "home", tag)
+            audit(app, "home", tag)
+        }
+    }
+
+    func testFirstLevel() {
+        each(["-uiLevel", "1"]) { app, tag in
+            XCTAssert(app.navigationBars["L1"].waitForExistence(timeout: 10))
+            sleep(2) // let the guide hand move
+            shot(app, "L1", tag)
+            audit(app, "L1", tag)
+        }
+    }
+
+    func testHintExplanation() {
+        each(["-uiCompleted", "21", "-uiLevel", "22"]) { app, tag in
+            let hint = app.buttons["Hint"]
+            XCTAssert(hint.waitForExistence(timeout: 10))
+            hint.tap()
+            hint.tap()
+            shot(app, "L22-hint-tier3", tag)
+            audit(app, "L22-hint", tag)
+        }
+    }
+
+    func testItemsAndPencil() {
+        each(["-uiCompleted", "44", "-uiLevel", "45", "-uiWallet", "check_mistakes:2,smart_pencil:2,hint:3"]) { app, tag in
+            XCTAssert(app.navigationBars["L45"].waitForExistence(timeout: 10))
+            shot(app, "L45-4x4-items", tag)
+            let waiting = app.buttons.matching(NSPredicate(format: "label ENDSWITH ', waiting'")).firstMatch
+            if waiting.waitForExistence(timeout: 5) {
+                waiting.tap()
+                let pencil = app.buttons["Smart Pencil, 2 left"]
+                if pencil.exists && pencil.isEnabled { pencil.tap() }
+                shot(app, "L45-pencil", tag)
+            }
+            audit(app, "L45", tag)
+        }
+    }
+
+    func testOutOfItemsOpensShop() {
+        each(["-uiCompleted", "35", "-uiLevel", "36"]) { app, tag in
+            let check = app.buttons["Mistake Check, 0 left"]
+            XCTAssert(check.waitForExistence(timeout: 10))
+            check.tap()
+            XCTAssert(app.navigationBars["Shop"].waitForExistence(timeout: 5))
+            shot(app, "shop-from-game", tag)
+            audit(app, "shop", tag)
+        }
+    }
+
+    func testLargestGrid() {
+        each(["-uiCompleted", "58", "-uiLevel", "59"]) { app, tag in
+            XCTAssert(app.navigationBars["L59"].waitForExistence(timeout: 10))
+            shot(app, "L59-4x5", tag)
+            audit(app, "L59", tag)
+        }
+    }
+
+    /// L30: hint up to tier 2, make the last move, see the win banner with the Mistake Check gift.
+    func testWinWithGift() {
+        each(["-uiCompleted", "29", "-uiLevel", "30", "-uiAlmostSolved"]) { app, tag in
+            let hint = app.buttons["Hint"]
+            XCTAssert(hint.waitForExistence(timeout: 10))
+            for _ in 0..<3 { hint.tap() }
+            shot(app, "L30-hint-tier2", tag)
+            app.buttons.matching(NSPredicate(format: "label ENDSWITH ', waiting'")).firstMatch.tap()
+            app.buttons.matching(NSPredicate(format: "label ENDSWITH ', suggested'")).firstMatch.tap()
+            XCTAssert(app.staticTexts["Everyone is happy!"].waitForExistence(timeout: 6))
+            sleep(1)
+            shot(app, "L30-win-gift", tag)
+            audit(app, "L30-win", tag)
+        }
+    }
+
+    func testSettingsAndShop() {
+        each(["-uiCompleted", "5"]) { app, tag in
+            let gear = app.buttons["Settings"]
+            XCTAssert(gear.waitForExistence(timeout: 10))
+            gear.tap()
+            XCTAssert(app.navigationBars["Settings"].waitForExistence(timeout: 5))
+            shot(app, "settings", tag)
+            audit(app, "settings", tag)
+            app.swipeUp()
+            shot(app, "settings-bottom", tag)
+            app.buttons["Delete account"].firstMatch.tap()
+            sleep(1)
+            shot(app, "settings-delete-confirm", tag)
+        }
+    }
+
+    func testPaywall() {
+        each(["-uiCompleted", "50", "-uiPaywall"]) { app, tag in
+            XCTAssert(app.staticTexts["Good Neighbors Plus"].waitForExistence(timeout: 10))
+            shot(app, "paywall", tag)
+            audit(app, "paywall", tag)
+        }
+    }
+
+    // MARK: Helpers
+
+    private func each(_ args: [String], _ body: (XCUIApplication, String) -> Void) {
+        for v in variants {
+            let app = XCUIApplication()
+            app.launchArguments = ["-uiTest"] + args + v.args
+            app.launch()
+            body(app, v.name)
+            app.terminate()
+        }
+    }
+
+    private var device: String {
+        ProcessInfo.processInfo.environment["SIMULATOR_DEVICE_NAME"] ?? "device"
+    }
+
+    private func shot(_ app: XCUIApplication, _ screen: String, _ tag: String) {
+        let a = XCTAttachment(screenshot: app.screenshot())
+        a.name = "\(device) · \(screen) · \(tag)"
+        a.lifetime = .keepAlways
+        add(a)
+    }
+
+    /// Records every issue as a text attachment and lets the test pass; the report is read with the screenshots.
+    private func audit(_ app: XCUIApplication, _ screen: String, _ tag: String) {
+        var lines: [String] = []
+        do {
+            try app.performAccessibilityAudit { issue in
+                lines.append("[\(issue.auditType)] \(issue.compactDescription) | \(issue.element?.label ?? "-") | \(issue.detailedDescription)")
+                return true
+            }
+        } catch {
+            lines.append("audit error: \(error)")
+        }
+        let a = XCTAttachment(string: lines.isEmpty ? "no issues" : lines.joined(separator: "\n"))
+        a.name = "\(device) · audit · \(screen) · \(tag)"
+        a.lifetime = .keepAlways
+        add(a)
+    }
+}

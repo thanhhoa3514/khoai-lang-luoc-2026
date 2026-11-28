@@ -153,6 +153,10 @@ final class Backend: ObservableObject {
         d.data(forKey: key).flatMap { try? JSONDecoder().decode(T.self, from: $0) }
     }
 
+    #if DEBUG
+    func seedForUITest(wallets: [String: Int]) { self.wallets = wallets }
+    #endif
+
     // MARK: Account (design/08)
 
     /// GET /v1/account/export, saved as a JSON file for the share sheet.

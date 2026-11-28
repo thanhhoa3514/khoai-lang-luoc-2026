@@ -2,12 +2,21 @@ import SwiftUI
 
 @main
 struct GoodNeighborsApp: App {
-    @StateObject private var store = LevelStore()
-    @StateObject private var backend = Backend()
+    @StateObject private var store: LevelStore
+    @StateObject private var backend: Backend
     @StateObject private var plus = PlusStore()
     @Environment(\.scenePhase) private var phase
+    private let ui = UITestConfig.current
 
-    init() { Analytics.configure() }
+    init() {
+        let d = UITestConfig.current?.defaults ?? .standard
+        let s = LevelStore(defaults: d), b = Backend(defaults: d)
+        // Before the first view: GameView reads the saved board when it is created.
+        UITestConfig.current?.apply(store: s, backend: b)
+        _store = StateObject(wrappedValue: s)
+        _backend = StateObject(wrappedValue: b)
+        if UITestConfig.current == nil { Analytics.configure() }
+    }
 
     var body: some Scene {
         WindowGroup {
@@ -15,14 +24,16 @@ struct GoodNeighborsApp: App {
                 .environmentObject(store)
                 .environmentObject(backend)
                 .environmentObject(plus)
+                .modifier(UITestAppearance(ui: ui))
                 .task {
                     backend.attach(store)
+                    if ui != nil { return }
                     plus.start(backend)
                     await backend.refresh()
                 }
         }
         .onChange(of: phase) { _, p in
-            if p == .active { Task { await backend.refresh() } }
+            if p == .active, ui == nil { Task { await backend.refresh() } }
         }
     }
 }
@@ -43,5 +54,19 @@ enum AppConfig {
     static var osVersion: String {
         let v = ProcessInfo.processInfo.operatingSystemVersion
         return "\(v.majorVersion).\(v.minorVersion).\(v.patchVersion)"
+    }
+}
+
+/// Only the UI tests change appearance; otherwise the player's own settings apply untouched.
+private struct UITestAppearance: ViewModifier {
+    let ui: UITestConfig?
+    func body(content: Content) -> some View {
+        if let ui {
+            content
+                .preferredColorScheme(ui.dark ? .dark : .light)
+                .dynamicTypeSize(ui.largeText ? .accessibility2 : .large)
+        } else {
+            content
+        }
     }
 }

@@ -38,8 +38,26 @@ targets:
         Release:
           # Placeholder until the API domain is fixed (design/08).
           GN_API_BASE_URL: https://api.example.com
+  GoodNeighborsUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - UITests
+    dependencies:
+      - target: GoodNeighbors
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.goodneighbors.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "5.0"
+        CODE_SIGNING_ALLOWED: NO
 schemes:
   GoodNeighbors:
     build:
       targets:
         GoodNeighbors: all
+        GoodNeighborsUITests: [test]
+    test:
+      config: Debug
+      targets:
+        - GoodNeighborsUITests

@@ -24,6 +24,11 @@ struct RootView: View {
         .sheet(isPresented: $showSettings) { SettingsView() }
         .sheet(item: $backend.paywall) { _ in PaywallView() }
         .onAppear {
+            if let ui = UITestConfig.current {
+                if !openedFirstLevel, let n = ui.level, n >= 1, n <= store.levels.count { path = [n - 1] }
+                openedFirstLevel = true
+                return
+            }
             // First launch goes straight into L1 (design/03 §1).
             if !openedFirstLevel, store.completed.isEmpty, !store.levels.isEmpty {
                 openedFirstLevel = true
