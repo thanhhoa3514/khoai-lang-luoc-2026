@@ -30,6 +30,14 @@ targets:
         MARKETING_VERSION: 0.1.0
         CURRENT_PROJECT_VERSION: 1
         CODE_SIGNING_ALLOWED: NO
+        INFOPLIST_FILE: App/Info.plist
+        CODE_SIGN_ENTITLEMENTS: App/GoodNeighbors.entitlements
+      configs:
+        Debug:
+          GN_API_BASE_URL: http://localhost:8080
+        Release:
+          # Placeholder until the API domain is fixed (design/08).
+          GN_API_BASE_URL: https://api.example.com
 schemes:
   GoodNeighbors:
     build:

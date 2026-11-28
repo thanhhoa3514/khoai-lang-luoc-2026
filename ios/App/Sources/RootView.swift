@@ -1,8 +1,10 @@
 import SwiftUI
 import SafariServices
+import StoreKit
 
 struct RootView: View {
     @EnvironmentObject private var store: LevelStore
+    @EnvironmentObject private var backend: Backend
     @State private var path: [Int] = []
     @State private var showSettings = false
     @State private var openedFirstLevel = false
@@ -20,6 +22,7 @@ struct RootView: View {
                 }
         }
         .sheet(isPresented: $showSettings) { SettingsView() }
+        .sheet(item: $backend.paywall) { _ in PaywallView() }
         .onAppear {
             // First launch goes straight into L1 (design/03 §1).
             if !openedFirstLevel, store.completed.isEmpty, !store.levels.isEmpty {
@@ -72,34 +75,91 @@ private struct LevelTile: View {
 }
 
 struct SettingsView: View {
-    private struct Page: Identifiable {
-        let id: String
-        var url: URL { AppConfig.api.appendingPathComponent(id) }
-    }
-
+    @EnvironmentObject private var backend: Backend
+    @EnvironmentObject private var plus: PlusStore
     @Environment(\.dismiss) private var dismiss
-    @State private var page: Page?
+    @State private var page: LegalPage?
+    @State private var exportURL: URL?
+    @State private var working = false
+    @State private var confirmDelete = false
+    @State private var error: String?
+    @State private var showPaywall = false
+    @State private var showShop = false
 
     var body: some View {
         NavigationStack {
             List {
-                // Export my data / Delete account come with the backend wiring (/v1 auth), design/08 §0.
+                Section("Plus") {
+                    if plus.isPlus(backend) {
+                        Label("Plus is active", systemImage: "checkmark.seal.fill")
+                        Button("Manage subscription") {
+                            Task {
+                                if let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene {
+                                    try? await AppStore.showManageSubscriptions(in: scene)
+                                }
+                            }
+                        }
+                    } else if backend.paywallEnabled {
+                        Button("Get Good Neighbors Plus") { showPaywall = true }
+                    }
+                    Button("Restore Purchases") { Task { await plus.restore() } }
+                }
+                Section("Items") {
+                    Button("Shop") { showShop = true }
+                }
                 Section("About") {
-                    Button("Privacy Policy") { page = Page(id: "privacy") }
-                    Button("Terms of Use") { page = Page(id: "terms") }
-                    Button("Support") { page = Page(id: "support") }
+                    Button("Privacy Policy") { page = .privacy }
+                    Button("Terms of Use") { page = .terms }
+                    Button("Support") { page = .support }
+                }
+                // "Privacy settings" (CMP) comes with the ads SDK; there is nothing to consent to before that.
+                Section {
+                    Button("Export my data") { Task { await export() } }
+                    if let exportURL {
+                        ShareLink(item: exportURL) { Label("Share data file", systemImage: "square.and.arrow.up") }
+                    }
+                    Button("Delete account", role: .destructive) { confirmDelete = true }
+                } header: {
+                    Text("Your data")
+                } footer: {
+                    Text("Deleting removes your progress and items from this device and our servers. Purchases can't be restored to a deleted account. Cancel Plus in Settings → Apple ID → Subscriptions first.")
                 }
                 Section {
-                    Text("Version \(AppConfig.version)").foregroundStyle(.secondary)
+                    Text("Version \(AppConfig.version) (\(AppConfig.build))").foregroundStyle(.secondary)
                 }
             }
+            .disabled(working)
+            .overlay { if working { ProgressView() } }
             .navigationTitle("Settings")
-            .toolbar {
-                Button("Done") { dismiss() }
+            .toolbar { Button("Done") { dismiss() } }
+            .sheet(item: $page) { SafariView(url: $0.url).ignoresSafeArea() }
+            .sheet(isPresented: $showPaywall) { PaywallView() }
+            .sheet(isPresented: $showShop) { ShopView() }
+            .confirmationDialog("Delete your account?", isPresented: $confirmDelete, titleVisibility: .visible) {
+                Button("Delete account", role: .destructive) { Task { await delete() } }
+            } message: {
+                Text("Your progress and items will be removed for good. This can't be undone.")
             }
-            .sheet(item: $page) { p in
-                SafariView(url: p.url).ignoresSafeArea()
+            .alert(error ?? "", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
+                Button("OK", role: .cancel) {}
             }
+        }
+    }
+
+    private func export() async {
+        working = true
+        defer { working = false }
+        do { exportURL = try await backend.exportData() } catch { self.error = "Couldn't reach the server. Check your connection and try again." }
+    }
+
+    private func delete() async {
+        working = true
+        defer { working = false }
+        do {
+            try await backend.deleteAccount()
+            dismiss()
+        } catch {
+            self.error = "Couldn't reach the server, so nothing was deleted. Try again when you're online."
         }
     }
 }

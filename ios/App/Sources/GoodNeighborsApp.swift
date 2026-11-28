@@ -3,18 +3,45 @@ import SwiftUI
 @main
 struct GoodNeighborsApp: App {
     @StateObject private var store = LevelStore()
+    @StateObject private var backend = Backend()
+    @StateObject private var plus = PlusStore()
+    @Environment(\.scenePhase) private var phase
+
+    init() { Analytics.configure() }
 
     var body: some Scene {
         WindowGroup {
-            RootView().environmentObject(store)
+            RootView()
+                .environmentObject(store)
+                .environmentObject(backend)
+                .environmentObject(plus)
+                .task {
+                    backend.attach(store)
+                    plus.start(backend)
+                    await backend.refresh()
+                }
+        }
+        .onChange(of: phase) { _, p in
+            if p == .active { Task { await backend.refresh() } }
         }
     }
 }
 
 enum AppConfig {
-    /// Backend that serves /privacy, /terms, /support (design/08). Placeholder until the API domain is fixed.
-    static let api = URL(string: "https://api.example.com")!
+    /// GN_API_BASE_URL build setting via Info.plist: localhost for Debug (deploy/ stack), the API domain for Release.
+    static let api: URL = {
+        let s = Bundle.main.object(forInfoDictionaryKey: "GNApiBaseURL") as? String ?? ""
+        return URL(string: s.isEmpty ? "http://localhost:8080" : s)!
+    }()
+    static let bundleID = Bundle.main.bundleIdentifier ?? "com.goodneighbors.app"
     static var version: String {
         Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
+    }
+    static var build: Int {
+        Int(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "") ?? 1
+    }
+    static var osVersion: String {
+        let v = ProcessInfo.processInfo.operatingSystemVersion
+        return "\(v.majorVersion).\(v.minorVersion).\(v.patchVersion)"
     }
 }

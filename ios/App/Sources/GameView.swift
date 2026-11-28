@@ -27,6 +27,9 @@ struct GameView: View {
     @State private var frames: [String: CGRect] = [:]
     @State private var pulseHint = false
     @State private var showWin = false
+    @State private var startedAt = Date()
+    @State private var showShop = false
+    @EnvironmentObject private var backend: Backend
 
     init(store: LevelStore, index: Int, onNext: @escaping (Int) -> Void) {
         let level = store.levels[index]
@@ -49,6 +52,8 @@ struct GameView: View {
                 BuildingView(model: model, cell: cell)
                 if let h = model.hint, !h.text.isEmpty {
                     HintBanner(text: h.text)
+                } else if let n = model.itemNote {
+                    HintBanner(text: [n])
                 }
                 TrayView(model: model, cell: cell)
                 ScrollView {
@@ -74,7 +79,11 @@ struct GameView: View {
                 }
                 Spacer()
                 if model.features.check {
-                    Button { model.checkMistakes() } label: { Label("Check", systemImage: "checkmark.circle") }
+                    itemButton(.checkMistakes, title: "Check", ready: model.canCheck) { model.checkMistakes() }
+                }
+                if model.features.pencil {
+                    Spacer()
+                    itemButton(.smartPencil, title: "Pencil", ready: model.pencilTarget != nil) { model.usePencil() }
                 }
                 Spacer()
                 if model.features.hintButton {
@@ -93,9 +102,14 @@ struct GameView: View {
             return new.good ? .impact(weight: .light) : .warning
         }
         .sensoryFeedback(.success, trigger: showWin) { _, new in new }
+        .sheet(isPresented: $showShop) { ShopView() }
         .onAppear {
             model.start()
             if model.isSolved { showWin = true }
+            startedAt = Date()
+            let d = model.level.difficulty
+            Analytics.log("level_start", ["level_ref": model.level.id, "score": d?.score ?? 0, "tmax": d?.tmax ?? "",
+                                          "grid": "\(model.puzzle.grid.rows)x\(model.puzzle.grid.cols)"])
         }
         .task(id: model.moveCount) { await idleTimer() }
         .task(id: model.bubble?.id) {
@@ -105,6 +119,11 @@ struct GameView: View {
         }
         .onChange(of: model.isSolved) { _, solved in
             guard solved else { showWin = false; return }
+            Analytics.log("level_complete", [
+                "level_ref": model.level.id, "solve_ms": Int(Date().timeIntervalSince(startedAt) * 1000),
+                "hints_t1": model.hintsByTier[1] ?? 0, "hints_t2": model.hintsByTier[2] ?? 0, "hints_t3": model.hintsByTier[3] ?? 0,
+                "undos": model.undos, "items_used": model.itemsUsed, "auto_hint_shown": model.autoHintShown ? 1 : 0, "skipped": 0,
+            ])
             store.markCompleted(model.level.id)
             model.celebrate()
             Task {
@@ -113,6 +132,20 @@ struct GameView: View {
                 showWin = true
             }
         }
+    }
+
+    /// Item buttons show the balance. At 0 they open the shop (the player asked, so this is not a paywall);
+    /// otherwise the item is spent only when `act` did something.
+    private func itemButton(_ item: Item, title: String, ready: Bool, act: @escaping () -> Bool) -> some View {
+        let n = backend.balance(item)
+        return Button {
+            if n == 0 { showShop = true } else if act() { backend.use(item, level: model.level.id) }
+        } label: {
+            Label("\(title) \(n)", systemImage: item.symbol)
+                .labelStyle(.titleAndIcon)
+        }
+        .disabled(n > 0 && !ready)
+        .accessibilityLabel("\(item.name), \(n) left")
     }
 
     /// Cells shrink with the screen and the grid (4×5 on a 375pt iPhone SE), never below the 44pt touch target.
@@ -179,6 +212,9 @@ struct GameView: View {
     private var solvedBanner: some View {
         VStack(spacing: 12) {
             Text("Everyone is happy!").font(.title2.bold())
+            if let r = backend.lastReward, r.level == model.level.id {
+                Label("Gift: \(r.text)", systemImage: r.item.symbol).font(.headline).foregroundStyle(.orange)
+            }
             Button(index + 1 < store.levels.count ? "Next building" : "Back to the street") {
                 if index + 1 < store.levels.count { onNext(index + 1) } else { dismiss() }
             }
@@ -247,6 +283,8 @@ struct UnitCell: View {
                 .animation(reduceMotion ? nil : .easeIn(duration: 0.3).delay(solved ? Double(index) * 0.07 : 0), value: solved)
             if let r {
                 ResidentBadge(model: model, resident: r, size: size * 0.58)
+            } else if model.ruledOut(index) {
+                Image(systemName: "xmark").font(.system(size: size * 0.4, weight: .light)).foregroundStyle(.secondary)
             } else {
                 Text(model.puzzle.grid.label(index)).font(.caption2).foregroundStyle(.secondary)
             }
@@ -261,7 +299,7 @@ struct UnitCell: View {
             return true
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Unit \(model.puzzle.grid.label(index)), \(r.map { "\(model.name($0)), \(moodWord(model.mood($0)))" } ?? "empty")")
+        .accessibilityLabel("Unit \(model.puzzle.grid.label(index)), \(r.map { "\(model.spoken($0)), \(moodWord(model.mood($0)))" } ?? (model.ruledOut(index) ? "ruled out" : "empty"))")
         .accessibilityAddTraits(.isButton)
         .accessibilityAction(named: "Send back to tray") {
             if let r, !model.isGiven(r) { model.remove(r) }
@@ -310,6 +348,16 @@ struct ResidentBadge: View {
             .frame(width: size, height: size)
             .overlay(Circle().stroke(ring, lineWidth: 3))
             Text(model.name(resident)).font(.caption2).lineLimit(1).minimumScaleFactor(0.7)
+            if model.features.attrIcons {
+                let icons = model.attrs(resident).compactMap(Cast.attrSymbol)
+                if !icons.isEmpty {
+                    HStack(spacing: 2) {
+                        ForEach(icons, id: \.self) { Image(systemName: $0) }
+                    }
+                    .font(.system(size: max(9, size * 0.2)))
+                    .foregroundStyle(.secondary)
+                }
+            }
         }
         .draggable(id)
     }
@@ -329,7 +377,7 @@ struct TrayView: View {
                         .reportFrame("r\(r)")
                         .onTapGesture { model.tapResident(r) }
                         .accessibilityElement(children: .ignore)
-                        .accessibilityLabel("\(model.name(r)), waiting")
+                        .accessibilityLabel("\(model.spoken(r)), waiting")
                         .accessibilityAddTraits(.isButton)
                 }
                 if let r = returning {

@@ -19,8 +19,11 @@ struct Features: Equatable {
 
     var hintButton: Bool { number >= 3 }
     var undo: Bool { number >= 7 }
-    /// `check_mistakes` is an item from L30 (design/02).
-    var check: Bool { number >= 30 }
+    /// `check_mistakes`: the gift comes with solving L30 (the server grants level gifts only once the level is done),
+    /// so the button appears from L31 with 2 in the wallet instead of opening the shop on the intro level.
+    var check: Bool { number > 30 }
+    /// `smart_pencil`: same, gift at L40, button from L41 (design/02 §2).
+    var pencil: Bool { number > 40 }
     /// Order of reveals on repeated taps of the hint button: tier 1, then 3 (taught), then 2 (told).
     var hintTiers: [Int] {
         if number < 3 { return [] }
@@ -41,6 +44,8 @@ struct Features: Equatable {
         default: return .none
         }
     }
+    /// Attribute icons on residents, from the first `ATTR_*` level (design/01 §2).
+    var attrIcons: Bool { number >= 35 }
     /// Level 9 of every street is the special building (design/01 §3.2).
     var special: Bool { number % 10 == 9 }
     /// At most one short line per screen in L1–10 (design/03 §3).

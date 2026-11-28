@@ -35,6 +35,11 @@ final class GameModel: ObservableObject {
     @Published var selected: Int?
     @Published private(set) var hint: HintDisplay?
     @Published private(set) var mistakes: Set<Int> = []
+    /// smart_pencil marks: resident → units ruled out (bit i = unit i). Kept for the level: they come from correct
+    /// placements only, so later moves never make them wrong.
+    @Published private(set) var pencilMarks: [Int: UInt64] = [:]
+    /// One-line result of an item ("Everyone placed so far is right.").
+    @Published var itemNote: String?
     @Published private(set) var bubble: Bubble?
     @Published private(set) var feedback: FeedbackEvent?
     /// L1 hand: the next move to show.
@@ -42,6 +47,11 @@ final class GameModel: ObservableObject {
     /// Bumps on every board change; restarts the idle timer.
     @Published private(set) var moveCount = 0
     private(set) var wrongMoves = 0
+    /// For `level_complete` (design/07 §1).
+    private(set) var hintsByTier: [Int: Int] = [:]
+    private(set) var undos = 0
+    private(set) var itemsUsed = 0
+    private(set) var autoHintShown = false
 
     init(level: Level, saved: [Int: Int], onChange: @escaping ([Int: Int]) -> Void) {
         // Bundled levels are checked by BundledPackTests, so this cannot fail in a shipped build.
@@ -68,6 +78,16 @@ final class GameModel: ObservableObject {
 
     func id(_ r: Int) -> String { puzzle.residentIDs[r] }
     func name(_ r: Int) -> String { HintText.displayName(id(r)) }
+    /// Attributes shown on the card; only the ones rules can name.
+    func attrs(_ r: Int) -> [String] {
+        guard features.attrIcons else { return [] }
+        return level.residents.first { $0.id == id(r) }?.attrs ?? []
+    }
+    /// Name plus attributes for VoiceOver ("Mabel, cat owner").
+    func spoken(_ r: Int) -> String {
+        let nouns = attrs(r).filter { $0 != "pet" }.map { HintText.attrNoun($0).one }
+        return ([name(r)] + nouns).joined(separator: ", ")
+    }
     func isGiven(_ r: Int) -> Bool { puzzle.givens[r] != nil }
     func unit(of r: Int) -> Int? { puzzle.givens[r] ?? board[r] }
     /// A resident the player moved onto the building and has selected: tapping the tray sends them back.
@@ -161,6 +181,7 @@ final class GameModel: ObservableObject {
     func undo() {
         guard features.undo, let last = history.last else { return }
         history.removeLast()
+        undos += 1
         board = last
         changed()
         afterMove()
@@ -202,6 +223,7 @@ final class GameModel: ObservableObject {
     private func changed() {
         hint = nil
         mistakes = []
+        itemNote = nil
         guide = nil
         moveCount += 1
         onChange(board)
@@ -227,7 +249,7 @@ final class GameModel: ObservableObject {
     }
 
     private var inconsistentText: String {
-        if features.check { return "Someone is in the wrong unit. Try Check." }
+        if features.check { return "Someone is in the wrong unit. Try Undo or a Mistake Check." }
         if features.undo { return "Someone is in the wrong unit. Try Undo." }
         return "Someone is in the wrong unit."
     }
@@ -235,6 +257,7 @@ final class GameModel: ObservableObject {
     /// Idle help in L4–10: tier 1 only, never counted against the daily quota (design/03 §3).
     func showAutoHint() {
         guard hint == nil, !isSolved else { return }
+        autoHintShown = true
         reveal(stage: 0, tiers: [1])
     }
 
@@ -243,6 +266,7 @@ final class GameModel: ObservableObject {
         let tiers = features.hintTiers
         guard !tiers.isEmpty else { return }
         let stage = hint.map { min($0.stage + 1, tiers.count - 1) } ?? 0
+        hintsByTier[tiers[stage], default: 0] += 1
         reveal(stage: stage, tiers: tiers)
     }
 
@@ -267,8 +291,43 @@ final class GameModel: ObservableObject {
         }
     }
 
-    func checkMistakes() {
-        guard features.check, let engine else { return }
+    /// Something to check: at least one resident the player placed.
+    var canCheck: Bool { features.check && !board.isEmpty && !isSolved }
+
+    /// check_mistakes. The caller spends the item only when this returns true.
+    func checkMistakes() -> Bool {
+        guard canCheck, let engine else { return false }
         mistakes = Set(engine.mistakes(board: board))
+        itemsUsed += 1
+        itemNote = mistakes.isEmpty ? "Everyone placed so far is in the right unit." : nil
+        return true
+    }
+
+    /// Resident the pencil would work on: the selected one, if they are still in the tray.
+    var pencilTarget: Int? {
+        guard features.pencil, !isSolved, let r = selected, unit(of: r) == nil, pencilMarks[r] == nil else { return nil }
+        return r
+    }
+
+    /// smart_pencil (design/05 §4): T1–T2 deductions from the correct placements only. Returns false, and costs
+    /// nothing, when no unit can be ruled out yet.
+    func usePencil() -> Bool {
+        guard let r = pencilTarget, let engine else { return false }
+        let wrong = Set(engine.mistakes(board: board))
+        let mask = engine.smartPencil(board: board.filter { !wrong.contains($0.key) }, resident: r)
+        guard mask != 0 else {
+            itemNote = "Nothing can be ruled out for \(name(r)) yet. Try placing someone else first."
+            return false
+        }
+        pencilMarks[r] = mask
+        itemsUsed += 1
+        itemNote = nil
+        return true
+    }
+
+    /// Units crossed out for the selected resident.
+    func ruledOut(_ u: Int) -> Bool {
+        guard let r = selected, let m = pencilMarks[r], unit(of: r) == nil else { return false }
+        return m & (1 << UInt64(u)) != 0
     }
 }

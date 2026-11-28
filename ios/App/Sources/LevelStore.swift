@@ -7,6 +7,9 @@ final class LevelStore: ObservableObject {
     let levels: [Level]
     @Published private(set) var completed: Set<String>
     private let defaults: UserDefaults
+    /// Backend hook: sync after each solved level.
+    /// Backend hook: (level id, first time solved on this device).
+    var didComplete: ((String, Bool) -> Void)?
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -26,9 +29,29 @@ final class LevelStore: ObservableObject {
     }
 
     func markCompleted(_ id: String) {
-        completed.insert(id)
+        let fresh = completed.insert(id).inserted
         defaults.set(Array(completed).sorted(), forKey: "completed")
         defaults.removeObject(forKey: "board." + id)
+        didComplete?(id, fresh)
+    }
+
+    /// Highest level number solved (levels unlock in order, so this is the player's progress).
+    var highestCompleted: Int { completed.compactMap(LevelStore.number).max() ?? 0 }
+
+    static func number(_ id: String) -> Int? { Int(id.dropFirst()) }
+
+    /// Progress from the server (another device, or a reinstall): mark everything up to it solved. Never goes down.
+    func restore(upTo highest: Int) {
+        guard highest > highestCompleted else { return }
+        for l in levels { if let n = LevelStore.number(l.id), n <= highest { completed.insert(l.id) } }
+        defaults.set(Array(completed).sorted(), forKey: "completed")
+    }
+
+    /// After account deletion.
+    func reset() {
+        for l in levels { defaults.removeObject(forKey: "board." + l.id) }
+        completed = []
+        defaults.removeObject(forKey: "completed")
     }
 
     /// Placements saved after every move, so leaving mid-level loses nothing (design/03 §3).
