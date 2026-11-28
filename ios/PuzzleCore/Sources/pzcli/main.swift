@@ -53,7 +53,7 @@ case "generate":
         ruleTypes: list("rules").map(ruleType),
         required: list("require").map(ruleType),
         tmax: technique(option("tmax") ?? "T4"), exactTmax: args.contains("--exact"),
-        scoreMin: score?.first, scoreMax: score?.last)
+        scoreMin: score?.first, scoreMax: score?.last, maxRules: Int(option("max-rules") ?? "200") ?? 200)
     guard let level = Generator.search(c, seed: UInt64(option("seed") ?? "1") ?? 1, tries: Int(option("tries") ?? "2000") ?? 2000) else {
         fail("no level found for \(id)")
     }
@@ -71,18 +71,22 @@ case "stats":
     }
     let c = GeneratorConfig(id: id, rows: g[0], cols: g[1], residents: list("residents"), attrs: attrs,
                             givens: Int(option("givens") ?? "0") ?? 0, ruleTypes: list("rules").map(ruleType),
-                            required: list("require").map(ruleType), tmax: technique(option("tmax") ?? "T4"))
+                            required: list("require").map(ruleType), tmax: technique(option("tmax") ?? "T4"),
+                            maxRules: Int(option("max-rules") ?? "200") ?? 200)
     var hist: [String: Int] = [:]
     var scores: [Double] = []
+    var ruleCounts: [Int] = []
     let seed = UInt64(option("seed") ?? "1") ?? 1
     for i in 0..<UInt64(Int(option("tries") ?? "200") ?? 200) {
         guard let l = Generator.generate(c, seed: seed + i), let d = l.difficulty else { hist["fail", default: 0] += 1; continue }
         hist[d.tmax, default: 0] += 1
         scores.append(d.score)
+        ruleCounts.append(l.rules.count)
     }
+    ruleCounts.sort()
     scores.sort()
     print(hist.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: " "))
-    if !scores.isEmpty { print("score min \(scores.first!) median \(scores[scores.count / 2]) max \(scores.last!)") }
+    if !scores.isEmpty { print("score min \(scores.first!) median \(scores[scores.count / 2]) max \(scores.last!)"); print("rules min \(ruleCounts.first!) median \(ruleCounts[ruleCounts.count / 2]) max \(ruleCounts.last!)") }
 
 case "finalize":
     // Fills solution_hash and difficulty of hand-made levels; refuses levels that are not unique or not solvable.

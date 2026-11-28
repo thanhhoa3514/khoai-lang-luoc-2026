@@ -20,7 +20,7 @@ public struct GeneratorConfig: Codable, Hashable, Sendable {
 
     public init(id: String, rows: Int, cols: Int, residents: [String], attrs: [String: [String]] = [:], givens: Int,
                 ruleTypes: [RuleType], required: [RuleType] = [], tmax: Technique, exactTmax: Bool = false,
-                scoreMin: Double? = nil, scoreMax: Double? = nil, maxRules: Int = 40) {
+                scoreMin: Double? = nil, scoreMax: Double? = nil, maxRules: Int = 200) {
         self.id = id; self.rows = rows; self.cols = cols; self.residents = residents; self.attrs = attrs
         self.givens = givens; self.ruleTypes = ruleTypes; self.required = required; self.tmax = tmax
         self.exactTmax = exactTmax; self.scoreMin = scoreMin; self.scoreMax = scoreMax; self.maxRules = maxRules
