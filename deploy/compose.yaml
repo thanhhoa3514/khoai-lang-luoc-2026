@@ -1,0 +1,228 @@
+# Good Neighbors — stack chạy trên 1 VPS (prod) · docker compose v2
+# Chạy:  make up                 (chỉ data + monitoring)
+#        make up-app             (thêm migrate/api/worker khi đã có ../backend)
+# Dev:   docker compose -f compose.yaml -f compose.dev.yaml --env-file .env up -d postgres redis
+
+name: goodneighbors
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "20m", max-file: "5" }
+
+networks:
+  # Dữ liệu: KHÔNG có đường ra internet. Chỉ app, DB, cache, exporter.
+  data:
+    internal: true
+  # Lối ra internet cho dịch vụ phải gọi ra ngoài: postgres (pgBackRest -> R2), worker (Apple, APNs).
+  egress:
+  # Monitoring nội bộ: exporter <-> prometheus <-> grafana.
+  monitor:
+    internal: true
+  # Cho các cổng bind 127.0.0.1 hoặc IP Tailscale (api, grafana, psql). Network internal không publish được cổng.
+  ops:
+
+volumes:
+  pg_data:
+  pg_spool:
+  prom_data:
+  grafana_data:
+
+services:
+  # ================================================================ data
+  postgres:
+    build:
+      context: ./postgres
+      args: { PG_MAJOR: "19" }
+    image: goodneighbors/postgres:19
+    restart: unless-stopped
+    logging: *logging
+    shm_size: 1g                       # mặc định 64MB quá nhỏ cho parallel query
+    mem_limit: 4g
+    stop_grace_period: 60s
+    command: ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf"]
+    environment:
+      PGDATA: /var/lib/postgresql/19/docker   # layout của image chính thức từ PG 18
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:?}
+      POSTGRES_INITDB_ARGS: "--data-checksums --locale-provider=builtin --builtin-locale=C.UTF-8"
+      GN_DB: ${GN_DB:-goodneighbors}
+      GN_OWNER_PASSWORD: ${GN_OWNER_PASSWORD:?}
+      GN_APP_PASSWORD: ${GN_APP_PASSWORD:?}
+      GN_MONITOR_PASSWORD: ${GN_MONITOR_PASSWORD:?}
+      # pgBackRest đọc mọi option từ biến PGBACKREST_*; archive_command kế thừa env của postmaster
+      PGBACKREST_STANZA: gn
+      PGBACKREST_PG1_PATH: /var/lib/postgresql/19/docker
+      PGBACKREST_REPO1_TYPE: s3
+      PGBACKREST_REPO1_S3_ENDPOINT: ${R2_ACCOUNT_ID:?}.r2.cloudflarestorage.com
+      PGBACKREST_REPO1_S3_BUCKET: ${R2_BACKUP_BUCKET:?}
+      PGBACKREST_REPO1_S3_REGION: auto
+      PGBACKREST_REPO1_S3_URI_STYLE: path
+      PGBACKREST_REPO1_S3_KEY: ${R2_ACCESS_KEY_ID:?}
+      PGBACKREST_REPO1_S3_KEY_SECRET: ${R2_SECRET_ACCESS_KEY:?}
+      PGBACKREST_REPO1_PATH: /pgbackrest
+      PGBACKREST_REPO1_CIPHER_TYPE: aes-256-cbc
+      PGBACKREST_REPO1_CIPHER_PASS: ${PGBACKREST_CIPHER_PASS:?}
+      PGBACKREST_REPO1_RETENTION_FULL: "4"
+      PGBACKREST_COMPRESS_TYPE: zst
+      PGBACKREST_ARCHIVE_ASYNC: "y"
+      PGBACKREST_SPOOL_PATH: /var/spool/pgbackrest
+      PGBACKREST_PROCESS_MAX: "2"
+      PGBACKREST_START_FAST: "y"
+      PGBACKREST_LOG_LEVEL_CONSOLE: info
+      PGBACKREST_LOG_LEVEL_FILE: "off"
+    volumes:
+      - pg_data:/var/lib/postgresql
+      - pg_spool:/var/spool/pgbackrest
+      - ./postgres/postgresql.conf:/etc/postgresql/postgresql.conf:ro
+      - ./postgres/initdb:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "127.0.0.1:5432:5432"          # chỉ localhost: psql/goose từ laptop qua SSH tunnel
+    networks: [data, egress, ops]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d $$GN_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    ulimits:
+      nofile: { soft: 65536, hard: 65536 }
+
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    logging: *logging
+    mem_limit: 768m
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf", "--requirepass", "${REDIS_PASSWORD:?}"]
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?}   # redis-cli trong healthcheck tự dùng biến này
+    volumes:
+      - ./redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
+    networks: [data]
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # ================================================================ app (profile "app", bật khi đã có ../backend)
+  migrate:
+    profiles: [app]
+    image: goodneighbors/server:${APP_TAG:-latest}
+    build: { context: ../backend }
+    command: ["migrate", "up"]          # goose embed trong binary, chạy bằng role gn_owner
+    environment:
+      DATABASE_URL: postgres://gn_owner:${GN_OWNER_PASSWORD}@postgres:5432/${GN_DB:-goodneighbors}?sslmode=disable
+    networks: [data]
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: "no"
+    logging: *logging
+
+  api:
+    profiles: [app]
+    image: goodneighbors/server:${APP_TAG:-latest}
+    restart: unless-stopped
+    logging: *logging
+    command: ["serve", "--role=api"]
+    mem_limit: 512m
+    pull_policy: never                 # image do service migrate build, không kéo từ Docker Hub
+    env_file: [{ path: .env.app, required: false }]   # khóa Apple, JWT... (xem backend-architecture.md mục 8)
+    environment:
+      DATABASE_URL: postgres://gn_app:${GN_APP_PASSWORD}@postgres:5432/${GN_DB:-goodneighbors}?sslmode=disable&pool_max_conns=20
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+    ports:
+      - "${API_BIND_IP:-127.0.0.1}:8080:8080"   # mặc định chỉ localhost; đặt IP Tailscale hoặc reverse proxy ở host
+    networks: [data, monitor, ops]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "/app/server", "healthcheck"]   # image distroless không có curl/wget
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  worker:
+    profiles: [app]
+    image: goodneighbors/server:${APP_TAG:-latest}
+    restart: unless-stopped
+    logging: *logging
+    command: ["serve", "--role=worker"]
+    mem_limit: 384m
+    pull_policy: never
+    env_file: [{ path: .env.app, required: false }]
+    environment:
+      DATABASE_URL: postgres://gn_app:${GN_APP_PASSWORD}@postgres:5432/${GN_DB:-goodneighbors}?sslmode=disable&pool_max_conns=10
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+    networks: [data, egress, monitor]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+
+  # ================================================================ monitoring
+  postgres-exporter:
+    image: quay.io/prometheuscommunity/postgres-exporter:latest
+    restart: unless-stopped
+    logging: *logging
+    command:
+      - --collector.stat_statements
+      - --collector.long_running_transactions
+    environment:
+      DATA_SOURCE_URI: postgres:5432/${GN_DB:-goodneighbors}?sslmode=disable
+      DATA_SOURCE_USER: gn_monitor
+      DATA_SOURCE_PASS: ${GN_MONITOR_PASSWORD:?}
+    networks: [data, monitor]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  redis-exporter:
+    image: oliver006/redis_exporter:latest
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      REDIS_ADDR: redis://redis:6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?}
+    networks: [data, monitor]
+    depends_on:
+      redis: { condition: service_healthy }
+
+  node-exporter:
+    image: prom/node-exporter:latest
+    restart: unless-stopped
+    logging: *logging
+    command: ["--path.rootfs=/host"]
+    pid: host
+    volumes:
+      - /:/host:ro,rslave
+    networks: [monitor]
+
+  prometheus:
+    image: prom/prometheus:latest
+    restart: unless-stopped
+    logging: *logging
+    mem_limit: 512m
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=30d
+      - --storage.tsdb.retention.size=5GB
+    volumes:
+      - ./prometheus:/etc/prometheus:ro
+      - prom_data:/prometheus
+    networks: [monitor]
+
+  grafana:
+    image: grafana/grafana-oss:latest
+    restart: unless-stopped
+    logging: *logging
+    mem_limit: 256m
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+    ports:
+      - "127.0.0.1:3000:3000"          # xem qua: ssh -L 3000:localhost:3000 <vps>
+    networks: [monitor, ops]
+    depends_on: [prometheus]

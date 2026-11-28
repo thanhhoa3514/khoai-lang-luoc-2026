@@ -1,0 +1,28 @@
+version: "2"
+run:
+  timeout: 5m
+linters:
+  default: standard
+  enable:
+    - gosec
+    - bodyclose
+    - noctx
+    - rowserrcheck
+    - sqlclosecheck
+    - contextcheck
+    - errorlint
+    - gocritic
+    - revive
+    - nilerr
+    - exhaustive
+  exclusions:
+    generated: lax
+    paths: [internal/store/dbgen]
+    presets: [comments, std-error-handling]
+formatters:
+  enable: [gofumpt, goimports]
+  settings:
+    goimports:
+      local-prefixes: [github.com/goodneighbors/backend]
+  exclusions:
+    paths: [internal/store/dbgen]

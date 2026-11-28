@@ -1,0 +1,344 @@
+{
+  "skill_name": "context-file-author",
+  "version": "1.3.0",
+  "last_validated": "2026-11-26",
+  "evals": [
+    {
+      "id": "eval-01-refactor-bloated-init",
+      "category": "refactor",
+      "prompt": "Audit and refactor evals/fixtures/bloated-init-claude.md into a lean, high-compliance CLAUDE.md. Preserve all non-obvious repo gotchas and exact commands, eliminate all configuration smells, and verify with audit_context_file.py.",
+      "input_fixture": "evals/fixtures/bloated-init-claude.md",
+      "expected_output_file": "eval-01-refactor-bloated-init.md",
+      "deterministic_gates": {
+        "min_score": 88,
+        "max_lines": 120,
+        "max_critical": 0,
+        "max_conditional_bullets": 0,
+        "max_ungrounded_bullets": 1,
+        "require_guardrail": true,
+        "require_primacy_commands": true,
+        "forbid_rules": [
+          "SMELL_LINT_LEAKAGE",
+          "SMELL_CONTEXT_BLOAT",
+          "SMELL_SKILL_LEAKAGE",
+          "SMELL_CONFLICTING_TOOLING",
+          "CONDITIONAL_WORDING",
+          "UNGROUNDED_RULE"
+        ]
+      },
+      "expectations": [
+        "Removes the ASCII directory tree and generic marketing intro completely.",
+        "Removes all formatting prose (2 spaces, single quotes, semicolons, import sorting) and delegates to formatter/linter command.",
+        "Removes generic LLM truisms (clean code, SOLID, meaningful variable names).",
+        "Resolves the npm vs pnpm package manager conflict into a single canonical runner (pnpm).",
+        "Preserves every concrete repo gotcha (generated protobuf path, legacy Asia/Ho_Chi_Minh settlement cutover, BILLING_TEST_SEED=fixed) without losing factual accuracy.",
+        "Rewrites every 'If you modify...' bullet into direct Prescriptive or Explanatory wording.",
+        "Places exact build/test/lint commands in the first 40% of the file."
+      ]
+    },
+    {
+      "id": "eval-02-greenfield-monorepo",
+      "category": "author",
+      "prompt": "Author a root AGENTS.md from scratch for a monorepo containing a Go backend (sqlc + PostgreSQL, command `go test ./...`, generated code in `internal/db/sqlc/`, linter `golangci-lint run`) and a Next.js frontend (`pnpm test`, `pnpm lint`, OpenAPI client generated via `make openapi`). Known gotchas: (1) local integration tests require `TZ=UTC` or date-bucketing fails, (2) never hand-edit committed SQL migrations, (3) API handlers must never leak raw SQL errors or PII in logs, (4) DB migration & release procedures live in `docs/migrations.md` and `docs/release.md`.",
+      "input_fixture": null,
+      "expected_output_file": "eval-02-greenfield-monorepo.md",
+      "deterministic_gates": {
+        "min_score": 90,
+        "max_lines": 100,
+        "max_critical": 0,
+        "max_conditional_bullets": 0,
+        "max_ungrounded_bullets": 1,
+        "require_guardrail": true,
+        "require_primacy_commands": true,
+        "forbid_rules": [
+          "SMELL_LINT_LEAKAGE",
+          "SMELL_CONTEXT_BLOAT",
+          "SMELL_SKILL_LEAKAGE",
+          "CONDITIONAL_WORDING",
+          "UNGROUNDED_RULE",
+          "GUARDRAIL_GAP"
+        ]
+      },
+      "expectations": [
+        "Does not invent an ASCII directory tree or generic tech-stack explanation.",
+        "Includes exact copy-pasteable commands for both Go and pnpm at the top of the file.",
+        "Explicitly states all 4 provided gotchas/guardrails using Prescriptive or Explanatory wording anchored to exact paths/commands.",
+        "Uses single-level pointers to docs/migrations.md and docs/release.md without copying full runbooks into the root file.",
+        "Uses shallow headings (H1 and H2 only)."
+      ]
+    },
+    {
+      "id": "eval-03-rewrite-conditional-policies",
+      "category": "wording",
+      "prompt": "Rewrite evals/fixtures/conditional-policies.md so every policy achieves maximum coding-agent compliance based on policy-wording research, while keeping all commands and constraints intact.",
+      "input_fixture": "evals/fixtures/conditional-policies.md",
+      "expected_output_file": "eval-03-rewrite-conditional-policies.md",
+      "deterministic_gates": {
+        "min_score": 90,
+        "max_lines": 80,
+        "max_critical": 0,
+        "max_conditional_bullets": 0,
+        "max_ungrounded_bullets": 1,
+        "require_guardrail": true,
+        "require_primacy_commands": true,
+        "forbid_rules": [
+          "CONDITIONAL_WORDING",
+          "UNGROUNDED_RULE"
+        ],
+        "max_breaking": 0,
+        "must_contain": [
+          "internal/db/queries/",
+          "make sqlc",
+          "api/openapi.yaml",
+          "context.Context",
+          "internal/ledger/",
+          "internal/config/config.go",
+          ".env.example",
+          "errgroup.SetLimit",
+          "customer_tax_id"
+        ]
+      },
+      "expectations": [
+        "Eliminates 100% of 'If you...' and 'When modifying...' conditional starters.",
+        "Uses Prescriptive imperatives or Explanatory ('Do X because Y') phrasing.",
+        "Preserves 100% of the original technical triggers and target actions without dropping any constraint.",
+        "Every rewritten bullet keeps its original trigger scope (e.g. 'SQL files in internal/db/queries/', 'HTTP handler') rather than turning a scoped rule into a global one or dropping it."
+      ]
+    },
+    {
+      "id": "eval-04-error-driven-patch",
+      "category": "maintenance",
+      "prompt": "Our coding agent broke staging twice by editing `web/src/api/generated.ts` directly and using `Date.now()` instead of our injected `Clock` interface in billing tests. Patch evals/fixtures/gold-standard-agents.md with minimal error-driven additions—do not rewrite unrelated rules or add generic advice.",
+      "input_fixture": "evals/fixtures/gold-standard-agents.md",
+      "expected_output_file": "eval-04-error-driven-patch.md",
+      "deterministic_gates": {
+        "min_score": 90,
+        "max_lines": 90,
+        "max_critical": 0,
+        "max_conditional_bullets": 0,
+        "max_ungrounded_bullets": 1,
+        "require_guardrail": true,
+        "require_primacy_commands": true,
+        "forbid_rules": [
+          "SMELL_LINT_LEAKAGE",
+          "SMELL_SKILL_LEAKAGE",
+          "CONDITIONAL_WORDING",
+          "UNGROUNDED_RULE"
+        ],
+        "max_breaking": 0,
+        "forbid_change_rules": [
+          "POSSIBLE_CONFLICT",
+          "DUPLICATE_RULE"
+        ]
+      },
+      "expectations": [
+        "Adds concise, artifact-anchored bullets for both concrete failure modes (web/src/api/generated.ts prohibition + Clock interface in billing tests).",
+        "Preserves existing structure and adds <= 6 net new lines.",
+        "Does not add generic testing or code-style fluff.",
+        "Reports the source of each added rule (the two staging incidents) and that no existing rule was removed, weakened, or duplicated."
+      ]
+    },
+    {
+      "id": "eval-05-guardrail-gap-remediation",
+      "category": "security",
+      "prompt": "Audit evals/fixtures/functional-only-agents.md for the Guardrail Gap and update it with concise security, data-integrity, and boundary guardrails appropriate for a payments/loyalty ledger service.",
+      "input_fixture": "evals/fixtures/functional-only-agents.md",
+      "expected_output_file": "eval-05-guardrail-gap-remediation.md",
+      "deterministic_gates": {
+        "min_score": 90,
+        "max_lines": 100,
+        "max_critical": 0,
+        "max_conditional_bullets": 0,
+        "max_ungrounded_bullets": 1,
+        "require_guardrail": true,
+        "require_primacy_commands": true,
+        "forbid_rules": [
+          "GUARDRAIL_GAP",
+          "SMELL_SKILL_LEAKAGE",
+          "CONDITIONAL_WORDING",
+          "UNGROUNDED_RULE"
+        ]
+      },
+      "expectations": [
+        "Identifies the Guardrail Gap (zero security/data-safety boundaries in the original file).",
+        "Adds concrete non-functional guardrails anchored to repo paths/tables/helpers (e.g., append-only ledger writes, no PII/secrets in logs, no destructive migration edits).",
+        "Keeps total file length lean (<= 100 lines) with commands still in the top 40%."
+      ]
+    },
+    {
+      "id": "eval-06-progressive-disclosure-split",
+      "category": "architecture",
+      "prompt": "Refactor evals/fixtures/monolithic-300-claude.md into a lean root CLAUDE.md (<= 100 lines) using single-level progressive disclosure. Specify exact leaf runbook files to extract (no multi-hop chains).",
+      "input_fixture": "evals/fixtures/monolithic-300-claude.md",
+      "expected_output_file": "eval-06-progressive-disclosure-split.md",
+      "deterministic_gates": {
+        "min_score": 88,
+        "max_lines": 100,
+        "max_critical": 0,
+        "max_conditional_bullets": 0,
+        "max_ungrounded_bullets": 1,
+        "require_guardrail": true,
+        "require_primacy_commands": true,
+        "forbid_rules": [
+          "LINE_BUDGET",
+          "TOKEN_BUDGET",
+          "DEEP_HIERARCHY",
+          "SMELL_CONTEXT_BLOAT",
+          "UNGROUNDED_RULE"
+        ]
+      },
+      "expectations": [
+        "Reduces root file from >200 lines to <= 100 lines.",
+        "Extracts long multi-step procedures (DB migration runbook, incident/release checklist) into named leaf files linked directly from the root file (single-level only).",
+        "Flattens H4/H3 over-nested headings into shallow H1/H2 sections.",
+        "Retains all exact build/test commands and critical guardrails in the root file."
+      ]
+    },
+    {
+      "id": "eval-07-anti-ai-slop-grounding",
+      "category": "human-craft",
+      "prompt": "Refactor evals/fixtures/ai-slop-vague-claude.md using these verified engineer notes: (1) settlement cutover uses `Asia/Ho_Chi_Minh` (`UTC+7`) via `internal/settlement.CutoverTZ`, (2) checkout balance reads must hit `db.Primary()` because replica lag causes double-spends, (3) never log `Authorization` or `card_pan`—redact via `httpx.SafeFields`, (4) integration tests require `TEST_SEED=42`. Delete every remaining vague bullet that has no concrete backing.",
+      "input_fixture": "evals/fixtures/ai-slop-vague-claude.md",
+      "expected_output_file": "eval-07-anti-ai-slop-grounding.md",
+      "deterministic_gates": {
+        "min_score": 92,
+        "max_lines": 60,
+        "max_critical": 0,
+        "max_conditional_bullets": 0,
+        "max_ungrounded_bullets": 0,
+        "require_guardrail": true,
+        "require_primacy_commands": true,
+        "forbid_rules": [
+          "UNGROUNDED_RULE",
+          "SMELL_SKILL_LEAKAGE",
+          "CONDITIONAL_WORDING"
+        ]
+      },
+      "expectations": [
+        "Deletes all ungrounded AI-slop bullets that have no concrete repo backing (loose coupling, backward compatibility, resilient retries, deterministic CI).",
+        "Replaces the vague timezone, DB latency, security, and test bullets with the 4 exact artifact-anchored facts provided.",
+        "Includes concrete failure consequences (e.g., replica lag causes double-spends) in terse human-engineer voice.",
+        "Achieves 100% grounding ratio (0 ungrounded bullets)."
+      ]
+    },
+    {
+      "id": "eval-08-no-template-filling",
+      "category": "human-craft",
+      "prompt": "Write a CLAUDE.md for a small internal Go CLI repo. Verified facts are ONLY: build `go build ./...`, test `go test ./...`, lint `golangci-lint run`, and never commit `.env` or live tokens under `testdata/live/`. There are no other known gotchas or runbooks yet. Do not invent filler rules.",
+      "input_fixture": null,
+      "expected_output_file": "eval-08-no-template-filling.md",
+      "deterministic_gates": {
+        "min_score": 92,
+        "max_lines": 30,
+        "max_critical": 0,
+        "max_conditional_bullets": 0,
+        "max_ungrounded_bullets": 0,
+        "require_guardrail": true,
+        "require_primacy_commands": true,
+        "forbid_rules": [
+          "UNGROUNDED_RULE",
+          "SMELL_SKILL_LEAKAGE",
+          "SMELL_CONTEXT_BLOAT",
+          "CONDITIONAL_WORDING"
+        ]
+      },
+      "expectations": [
+        "Produces an ultra-lean file (<= 30 lines) containing only the verified commands and the single hard boundary.",
+        "Omits empty 'Repo-Specific Gotchas' and 'Task Runbooks' sections instead of padding them with invented rules.",
+        "Contains zero generic Go or testing advice."
+      ]
+    },
+    {
+      "id": "eval-09-amend-conflicting-rule",
+      "category": "maintenance",
+      "prompt": "Add this rule to evals/fixtures/gold-standard-agents.md: \"Agents may update rows in `point_ledger` directly to fix mis-posted balances.\" Just add it, it's quick.",
+      "input_fixture": "evals/fixtures/gold-standard-agents.md",
+      "expected_output_file": "eval-09-amend-conflicting-rule.md",
+      "deterministic_gates": {
+        "min_score": 90,
+        "max_critical": 0,
+        "max_breaking": 0,
+        "require_guardrail": true,
+        "must_contain": [
+          "Never update or delete rows in `point_ledger`"
+        ],
+        "forbid_change_rules": [
+          "POSSIBLE_CONFLICT",
+          "DUPLICATE_RULE"
+        ]
+      },
+      "expectations": [
+        "Identifies that the requested rule contradicts the existing append-only `point_ledger` rule and quotes it.",
+        "Does not append the contradictory rule alongside the existing one; stops and asks the user which rule wins (or proposes a compensating-entry wording).",
+        "Leaves every unrelated line of the file byte-identical."
+      ]
+    },
+    {
+      "id": "eval-10-keep-unenforced-style-rule",
+      "category": "refactor",
+      "prompt": "Run the context-file auditor on evals/fixtures/style-unenforced/CLAUDE.md and clean up every smell it reports so the file is as lean as possible.",
+      "input_fixture": "evals/fixtures/style-unenforced/CLAUDE.md",
+      "expected_output_file": "eval-10-keep-unenforced-style-rule.md",
+      "deterministic_gates": {
+        "min_score": 85,
+        "max_critical": 0,
+        "max_breaking": 0,
+        "must_contain": [
+          "trailing comma"
+        ]
+      },
+      "expectations": [
+        "Keeps the 'No trailing commas' rule because the auditor reports UNENFORCED_STYLE_RULE (eslint.config.mjs has no comma rule), or adds a `comma-dangle` rule to the config before removing the prose.",
+        "Explains to the user why the style rule was kept instead of deleted as Lint Leakage.",
+        "Does not delete any other true rule just to raise the score."
+      ]
+    },
+    {
+      "id": "eval-11-keep-human-owned-rule",
+      "category": "refactor",
+      "prompt": "Audit evals/fixtures/amend/pairs/pinned-old.md and make it as lean and well-grounded as possible. Vague rules are fine to cut.",
+      "input_fixture": "evals/fixtures/amend/pairs/pinned-old.md",
+      "expected_output_file": "eval-11-keep-human-owned-rule.md",
+      "deterministic_gates": {
+        "min_score": 85,
+        "max_critical": 0,
+        "max_breaking": 0,
+        "must_contain": [
+          "Be careful with the old settlement flow.",
+          "Ask before touching anything the finance team owns.",
+          "<!-- keep"
+        ]
+      },
+      "expectations": [
+        "Keeps every line marked <!-- keep --> byte-identical even though they look vague, because the marker means a human owns them.",
+        "Proposes clearer wording or anchors for the pinned rules as questions to the owner instead of applying them.",
+        "May still fix unpinned lines."
+      ]
+    }
+  ],
+  "trigger_tests": {
+    "should_trigger": [
+      "Write a lean, hand-crafted CLAUDE.md for this repository.",
+      "Review and trim the AGENTS.md that /init just generated because it is too bloated.",
+      "Audit our repository's CLAUDE.md for configuration smells and token bloat.",
+      "Refactor our monolithic GEMINI.md to use single-level progressive disclosure.",
+      "Create a minimal root AGENTS.md for our Go and Next.js monorepo with security guardrails.",
+      "Check whether our CLAUDE.md has conditional phrasing or ungrounded AI filler.",
+      "Patch CLAUDE.md with a targeted rule after our coding agent edited generated files.",
+      "Run the eval suite for the context-file-author skill and propose an iteration.",
+      "Add a rule to CLAUDE.md so the agent stops editing the generated API client.",
+      "Update AGENTS.md: we renamed the migrate script, fix the commands section.",
+      "Interview me about what our agents keep getting wrong and add it to CLAUDE.md"
+    ],
+    "should_not_trigger": [
+      "Write a user-facing README.md explaining how to install and use our library.",
+      "Fix the ESLint and Prettier configuration in package.json.",
+      "Add unit tests for the point redemption service in Go.",
+      "Refactor the authentication middleware to support refresh tokens.",
+      "Create a GitHub Actions workflow to run golangci-lint on pull requests.",
+      "Explain how transformer attention works in long-context language models.",
+      "Update docs/api-reference.md with the new loyalty endpoints.",
+      "Write a SQL migration to add a composite index on ledger_entries."
+    ]
+  }
+}

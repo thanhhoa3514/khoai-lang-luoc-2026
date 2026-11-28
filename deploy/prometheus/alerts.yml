@@ -1,0 +1,26 @@
+# Rule cảnh báo. Gửi thông báo qua Grafana Alerting (Telegram/Discord/email).
+groups:
+  - name: infra
+    rules:
+      - alert: PostgresDown
+        expr: pg_up == 0
+        for: 1m
+      - alert: PostgresConnectionsHigh
+        expr: sum(pg_stat_activity_count) / max(pg_settings_max_connections) > 0.8
+        for: 5m
+      - alert: PostgresLongTransaction
+        expr: pg_long_running_transactions_oldest_timestamp_seconds > 60
+        for: 2m
+      - alert: PostgresDeadlocks
+        expr: increase(pg_stat_database_deadlocks{datname="goodneighbors"}[10m]) > 0
+      - alert: WalArchiveFailing          # sao lưu hỏng => mất khả năng khôi phục
+        expr: increase(pg_stat_archiver_failed_count[15m]) > 0
+      - alert: RedisDown
+        expr: redis_up == 0
+        for: 1m
+      - alert: RedisMemoryHigh
+        expr: redis_memory_used_bytes / redis_memory_max_bytes > 0.9
+        for: 10m
+      - alert: DiskAlmostFull
+        expr: node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"} < 0.15
+        for: 10m

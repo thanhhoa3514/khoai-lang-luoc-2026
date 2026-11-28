@@ -1,0 +1,102 @@
+{
+  "difficulty" : {
+    "by_technique" : {
+      "T1" : 6,
+      "T2" : 1,
+      "T3" : 0,
+      "T4" : 0
+    },
+    "score" : 21,
+    "steps" : 7,
+    "tmax" : "T2"
+  },
+  "generator_version" : "0.1.0",
+  "givens" : [
+    {
+      "at" : [
+        1,
+        1
+      ],
+      "resident" : "boris"
+    },
+    {
+      "at" : [
+        2,
+        1
+      ],
+      "resident" : "mabel"
+    }
+  ],
+  "grid" : [
+    2,
+    3
+  ],
+  "id" : "L7",
+  "residents" : [
+    {
+      "attrs" : [
+
+      ],
+      "id" : "boris"
+    },
+    {
+      "attrs" : [
+
+      ],
+      "id" : "dex"
+    },
+    {
+      "attrs" : [
+
+      ],
+      "id" : "june"
+    },
+    {
+      "attrs" : [
+
+      ],
+      "id" : "mabel"
+    },
+    {
+      "attrs" : [
+
+      ],
+      "id" : "nora"
+    },
+    {
+      "attrs" : [
+
+      ],
+      "id" : "priya"
+    }
+  ],
+  "rules" : [
+    {
+      "floor" : 1,
+      "subject" : "dex",
+      "type" : "FLOOR"
+    },
+    {
+      "object" : "priya",
+      "subject" : "mabel",
+      "type" : "NOT_ADJ"
+    },
+    {
+      "object" : "nora",
+      "subject" : "june",
+      "type" : "ADJ"
+    },
+    {
+      "object" : "mabel",
+      "subject" : "june",
+      "type" : "NOT_ADJ"
+    },
+    {
+      "object" : "dex",
+      "subject" : "boris",
+      "type" : "NOT_ADJ"
+    }
+  ],
+  "seed" : 21,
+  "solution_hash" : "sha256:46f27a587aa800250d4f776ba44f190864724f1e6f980417f526c77304e4b11b"
+}

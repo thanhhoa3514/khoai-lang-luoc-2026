@@ -1,0 +1,15 @@
+# Dev trên máy (WSL): mở Redis ra localhost để chạy backend bằng go run, tắt WAL archive.
+# docker compose -f compose.yaml -f compose.dev.yaml --env-file .env.dev up -d postgres redis
+# (.env.dev: copy .env.example, các biến R2/PGBACKREST điền giá trị giả bất kỳ)
+services:
+  postgres:
+    command: ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf", "-c", "archive_mode=off"]
+    mem_limit: 2g
+  node-exporter:
+    # WSL/Docker Desktop: "/" không phải shared mount nên rslave lỗi; trên VPS Ubuntu thì giữ rslave.
+    volumes: !override
+      - /:/host:ro
+  redis:
+    networks: [data, ops]
+    ports:
+      - "127.0.0.1:6379:6379"
