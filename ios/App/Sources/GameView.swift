@@ -36,9 +36,9 @@ struct GameView: View {
         self.store = store
         self.index = index
         self.onNext = onNext
-        _model = StateObject(wrappedValue: GameModel(level: level, saved: store.savedBoard(level.id)) { board in
-            store.saveBoard(level.id, board)
-        })
+        _model = StateObject(wrappedValue: GameModel(level: level, saved: store.savedBoard(level.id), marks: store.savedMarks(level.id),
+                                                     onChange: { store.saveBoard(level.id, $0) },
+                                                     onMarks: { store.saveMarks(level.id, $0) }))
     }
 
     var body: some View {
@@ -85,6 +85,16 @@ struct GameView: View {
                     Button { model.undo() } label: { Label("Undo", systemImage: "arrow.uturn.backward") }
                         .disabled(model.history.isEmpty)
                 }
+                if model.features.notes {
+                    Spacer()
+                    Button { model.notesMode.toggle() } label: {
+                        Image(systemName: model.notesMode ? "pencil.circle.fill" : "pencil.circle")
+                            .foregroundStyle(model.notesMode ? Color.accentColor : Color.primary)
+                    }
+                    .accessibilityLabel("Notes")
+                    .accessibilityValue(model.notesMode ? "on" : "off")
+                    .accessibilityIdentifier("notes")
+                }
                 Spacer()
                 if model.features.check {
                     itemButton(.checkMistakes, title: "Check", ready: model.canCheck) { model.checkMistakes() }
@@ -110,6 +120,11 @@ struct GameView: View {
             return new.good ? .impact(weight: .light) : .warning
         }
         .sensoryFeedback(.success, trigger: showWin) { _, new in new }
+        .onChange(of: model.feedback) { _, new in
+            guard let new, !model.isSolved else { return }
+            Sound.shared.play(!new.good ? .upset : new.happy ? .happy : .place)
+        }
+        .onChange(of: showWin) { _, new in if new { Sound.shared.play(.win) } }
         .sheet(isPresented: $showShop) { ShopView() }
         .onAppear {
             model.start()
@@ -130,7 +145,7 @@ struct GameView: View {
             Analytics.log("level_complete", [
                 "level_ref": model.level.id, "solve_ms": Int(Date().timeIntervalSince(startedAt) * 1000),
                 "hints_t1": model.hintsByTier[1] ?? 0, "hints_t2": model.hintsByTier[2] ?? 0, "hints_t3": model.hintsByTier[3] ?? 0,
-                "undos": model.undos, "items_used": model.itemsUsed, "auto_hint_shown": model.autoHintShown ? 1 : 0, "skipped": 0,
+                "undos": model.undos, "items_used": model.itemsUsed, "notes_used": model.notesUsed, "auto_hint_shown": model.autoHintShown ? 1 : 0, "skipped": 0,
             ])
             store.markCompleted(model.level.id)
             model.celebrate()
@@ -235,6 +250,14 @@ struct GameView: View {
                 }
                 .font(.headline)
             }
+            if let t = BuildingTheme.reward(model.level.id, config: backend.config["levels.rewards"]) {
+                Label {
+                    Text("Gift: \(t.name) theme")
+                } icon: {
+                    Image(systemName: "paintpalette.fill").foregroundStyle(.orange)
+                }
+                .font(.headline)
+            }
             Button(index + 1 < store.levels.count ? "Next building" : "Back to the street") {
                 if index + 1 < store.levels.count { onNext(index + 1) } else { dismiss() }
             }
@@ -264,6 +287,7 @@ struct HintBanner: View {
 struct BuildingView: View {
     @ObservedObject var model: GameModel
     let cell: CGFloat
+    @Environment(\.buildingTheme) private var theme
 
     var body: some View {
         let g = model.puzzle.grid
@@ -277,7 +301,7 @@ struct BuildingView: View {
             }
         }
         .padding(8)
-        .background(RoundedRectangle(cornerRadius: 12).fill(Color.brown.opacity(0.15)))
+        .background(RoundedRectangle(cornerRadius: 12).fill(theme.wall))
         .overlay {
             if model.features.special {
                 RoundedRectangle(cornerRadius: 12).stroke(Color.yellow, lineWidth: 3)
@@ -291,6 +315,7 @@ struct UnitCell: View {
     let index: Int
     let size: CGFloat
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.buildingTheme) private var theme
 
     var body: some View {
         let r = model.occupant(index)
@@ -298,13 +323,20 @@ struct UnitCell: View {
         let solved = model.isSolved
         ZStack {
             RoundedRectangle(cornerRadius: 8)
-                .fill(solved ? Color.yellow.opacity(0.55) : lit ? Color.yellow.opacity(0.45) : Color(.secondarySystemBackground))
+                .fill(solved ? theme.light.opacity(0.55) : lit ? Color.yellow.opacity(0.45) : Color(.secondarySystemBackground))
+                .overlay {
+                    if model.notesMode && r == nil && !solved {
+                        RoundedRectangle(cornerRadius: 8).strokeBorder(Color.accentColor.opacity(0.5), style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
+                    }
+                }
                 // Windows light up one after another when everyone is happy.
                 .animation(reduceMotion ? nil : .easeIn(duration: 0.3).delay(solved ? Double(index) * 0.07 : 0), value: solved)
             if let r {
                 ResidentBadge(model: model, resident: r, size: size * 0.58)
-            } else if model.ruledOut(index) {
-                Image(systemName: "xmark").font(.system(size: size * 0.4, weight: .light)).foregroundStyle(.secondary)
+            } else if let c = model.cross(index) {
+                // Pencil crosses are certain (tinted); notes are the player's own guesses (grey).
+                Image(systemName: "xmark").font(.system(size: size * 0.4, weight: c == .pencil ? .regular : .light))
+                    .foregroundStyle(c == .pencil ? Color.accentColor : Color.secondary)
             } else {
                 Text(model.puzzle.grid.label(index)).font(.caption2).lineLimit(1).minimumScaleFactor(0.5)
                     .foregroundStyle(.primary.opacity(0.7))
@@ -320,11 +352,19 @@ struct UnitCell: View {
             return true
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Unit \(model.puzzle.grid.label(index)), \(r.map { "\(model.spoken($0)), \(moodWord(model.mood($0)))" } ?? (model.ruledOut(index) ? "ruled out" : "empty"))\(lit ? ", suggested" : "")")
+        .accessibilityLabel("Unit \(model.puzzle.grid.label(index)), \(r.map { "\(model.spoken($0)), \(moodWord(model.mood($0)))" } ?? crossWord(model.cross(index)))\(lit ? ", suggested" : "")")
         .accessibilityAddTraits(.isButton)
         .accessibilityAction(named: "Send back to tray") {
             if let r, !model.isGiven(r) { model.remove(r) }
         }
+    }
+}
+
+private func crossWord(_ c: GameModel.Cross?) -> String {
+    switch c {
+    case .pencil: return "ruled out"
+    case .note: return "crossed out"
+    case nil: return "empty"
     }
 }
 

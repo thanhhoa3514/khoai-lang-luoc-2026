@@ -22,13 +22,24 @@ final class GameModel: ObservableObject {
     struct FeedbackEvent: Equatable {
         var good: Bool
         var n: Int
+        /// The mover now keeps every rule they said.
+        var happy = false
     }
+
+    /// Crosses per resident (bit i = unit i): the player's own notes and smart_pencil results.
+    struct Marks: Equatable {
+        var notes: [Int: UInt64] = [:]
+        var pencil: [Int: UInt64] = [:]
+    }
+
+    enum Cross { case note, pencil }
 
     let level: Level
     let puzzle: Puzzle
     let features: Features
     private let engine: HintEngine?
     private let onChange: ([Int: Int]) -> Void
+    private let onMarks: (Marks) -> Void
 
     @Published private(set) var board: [Int: Int]
     @Published private(set) var history: [[Int: Int]] = []
@@ -37,7 +48,19 @@ final class GameModel: ObservableObject {
     @Published private(set) var mistakes: Set<Int> = []
     /// smart_pencil marks: resident → units ruled out (bit i = unit i). Kept for the level: they come from correct
     /// placements only, so later moves never make them wrong.
-    @Published private(set) var pencilMarks: [Int: UInt64] = [:]
+    @Published private(set) var pencilMarks: [Int: UInt64] = [:] { didSet { onMarks(marks) } }
+    /// Free manual notes (from L18). The player's guesses, so they can be wrong; kept apart from the pencil's
+    /// so a noted resident can still get a Smart Pencil. Undo does not touch them.
+    @Published private(set) var notes: [Int: UInt64] = [:] { didSet { onMarks(marks) } }
+    /// Notes mode: tapping an empty unit crosses it out for the selected resident instead of moving them.
+    @Published var notesMode = false {
+        didSet {
+            if notesMode, selected.map({ unit(of: $0) != nil }) ?? true { itemNote = notesHelp }
+            if !notesMode, itemNote == notesHelp { itemNote = nil }
+        }
+    }
+    var marks: Marks { Marks(notes: notes, pencil: pencilMarks) }
+    private let notesHelp = "Pick someone in the tray, then tap the units they can't live in."
     /// One-line result of an item ("Everyone placed so far is right.").
     @Published var itemNote: String?
     @Published private(set) var bubble: Bubble?
@@ -51,9 +74,12 @@ final class GameModel: ObservableObject {
     private(set) var hintsByTier: [Int: Int] = [:]
     private(set) var undos = 0
     private(set) var itemsUsed = 0
+    /// Crosses added in notes mode (design/09 §1: is the free tool used?).
+    private(set) var notesUsed = 0
     private(set) var autoHintShown = false
 
-    init(level: Level, saved: [Int: Int], onChange: @escaping ([Int: Int]) -> Void) {
+    init(level: Level, saved: [Int: Int], marks: Marks = Marks(), onChange: @escaping ([Int: Int]) -> Void,
+         onMarks: @escaping (Marks) -> Void = { _ in }) {
         // Bundled levels are checked by BundledPackTests, so this cannot fail in a shipped build.
         guard let p = try? Puzzle(level) else { fatalError("invalid level \(level.id)") }
         self.level = level
@@ -61,6 +87,7 @@ final class GameModel: ObservableObject {
         features = Features(levelID: level.id)
         engine = HintEngine(puzzle: p)
         self.onChange = onChange
+        self.onMarks = onMarks
         var b: [Int: Int] = [:]
         var taken = Set(p.givens.values)
         for (r, u) in saved.sorted(by: { $0.key < $1.key })
@@ -69,6 +96,9 @@ final class GameModel: ObservableObject {
             taken.insert(u)
         }
         board = b
+        let n = p.residentIDs.count
+        notes = marks.notes.filter { $0.key < n && p.givens[$0.key] == nil }
+        pencilMarks = marks.pencil.filter { $0.key < n && p.givens[$0.key] == nil }
     }
 
     var residentCount: Int { puzzle.residentIDs.count }
@@ -138,9 +168,14 @@ final class GameModel: ObservableObject {
     func tapResident(_ r: Int) {
         guard !isGiven(r) else { return }
         selected = selected == r ? nil : r
+        if itemNote == notesHelp, selected != nil { itemNote = nil }
     }
 
     func tapUnit(_ u: Int) {
+        if notesMode && features.notes && occupant(u) == nil && !isSolved {
+            if let r = selected, unit(of: r) == nil { toggleNote(r, u) } else { itemNote = notesHelp }
+            return
+        }
         if let r = selected {
             move(r, to: u)
             selected = nil
@@ -198,8 +233,9 @@ final class GameModel: ObservableObject {
             feedback = FeedbackEvent(good: false, n: n)
             say(s, .upset)
         } else {
-            feedback = FeedbackEvent(good: true, n: n)
-            if mood(r) == .happy { say(r, .happy) }
+            let happy = mood(r) == .happy
+            feedback = FeedbackEvent(good: true, n: n, happy: happy)
+            if happy { say(r, .happy) }
         }
         afterMove()
     }
@@ -325,9 +361,26 @@ final class GameModel: ObservableObject {
         return true
     }
 
-    /// Units crossed out for the selected resident.
-    func ruledOut(_ u: Int) -> Bool {
-        guard let r = selected, let m = pencilMarks[r], unit(of: r) == nil else { return false }
-        return m & (1 << UInt64(u)) != 0
+    /// Cross on unit `u` for the selected tray resident: the pencil's (always right) wins over a note.
+    func cross(_ u: Int) -> Cross? {
+        guard let r = selected, unit(of: r) == nil else { return nil }
+        let bit: UInt64 = 1 << UInt64(u)
+        if (pencilMarks[r] ?? 0) & bit != 0 { return .pencil }
+        if (notes[r] ?? 0) & bit != 0 { return .note }
+        return nil
+    }
+
+    func ruledOut(_ u: Int) -> Bool { cross(u) != nil }
+
+    /// Notes mode tap: cross out or clear. A unit the pencil already ruled out stays crossed.
+    func toggleNote(_ r: Int, _ u: Int) {
+        guard features.notes, !isGiven(r), u >= 0, u < puzzle.grid.count else { return }
+        let bit: UInt64 = 1 << UInt64(u)
+        if (pencilMarks[r] ?? 0) & bit != 0 { return }
+        let m = (notes[r] ?? 0) ^ bit
+        if m & bit != 0 { notesUsed += 1 }
+        notes[r] = m == 0 ? nil : m
+        itemNote = nil
+        Sound.shared.play(.note)
     }
 }

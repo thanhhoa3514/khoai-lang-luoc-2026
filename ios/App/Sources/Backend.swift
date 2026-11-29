@@ -10,6 +10,13 @@ final class Backend: ObservableObject {
     /// Gift from the level just solved, for the win banner.
     @Published private(set) var lastReward: LevelReward?
     @Published private(set) var entitlements: [Wire.Entitlement] = []
+    /// Owned cosmetics as the server last said (offline: the cached list).
+    @Published private(set) var cosmetics: [Wire.Cosmetic] { didSet { save(cosmetics, "cosmetics") } }
+    /// Chosen on this device. There is no equip endpoint yet (design/09 §Backend), so the server's `isEquipped` is
+    /// only the starting point.
+    @Published var equippedTheme: String? { didSet { defaults.set(equippedTheme, forKey: "theme.equipped") } }
+    /// Linked to Sign in with Apple on this device. Bootstrap doesn't say yet (design/09 §Backend).
+    @Published private(set) var appleLinked: Bool { didSet { defaults.set(appleLinked, forKey: "account.apple") } }
     @Published private(set) var config: [String: JSONValue]
     @Published private(set) var online = false
     /// Set when a paywall trigger fires; RootView presents it (design/02 §6: max 1 per session).
@@ -26,6 +33,9 @@ final class Backend: ObservableObject {
         self.defaults = defaults
         wallets = Self.load(defaults, "inventory.wallets") ?? [:]
         pendingOps = Self.load(defaults, "inventory.pending") ?? []
+        cosmetics = Self.load(defaults, "cosmetics") ?? []
+        equippedTheme = defaults.string(forKey: "theme.equipped")
+        appleLinked = defaults.bool(forKey: "account.apple")
         config = (defaults.data(forKey: "config.values")).flatMap { try? JSONDecoder().decode([String: JSONValue].self, from: $0) } ?? [:]
     }
 
@@ -54,6 +64,7 @@ final class Backend: ObservableObject {
             online = true
             wallets = b.wallets
             entitlements = b.entitlements
+            cosmetics = b.cosmetics
             if b.config.unchanged != true, let values = b.config.values {
                 config = values
                 defaults.set(try? JSONEncoder().encode(values), forKey: "config.values")
@@ -157,6 +168,39 @@ final class Backend: ObservableObject {
     func seedForUITest(wallets: [String: Int]) { self.wallets = wallets }
     #endif
 
+    // MARK: Themes
+
+    /// Classic, the server's `building_theme`s, and any theme gift for a level solved here but not yet synced
+    /// (the server grants the same one on the next sync).
+    var ownedThemes: [BuildingTheme] {
+        var ids: Set<String> = ["classic"]
+        for c in cosmetics where c.type == "building_theme" { ids.insert(c.id) }
+        for id in store?.completed ?? [] {
+            if let t = BuildingTheme.reward(id, config: config["levels.rewards"]) { ids.insert(t.id) }
+        }
+        return BuildingTheme.all.filter { ids.contains($0.id) }
+    }
+
+    var theme: BuildingTheme {
+        let owned = ownedThemes
+        let pick = equippedTheme ?? cosmetics.first { $0.type == "building_theme" && $0.isEquipped }?.id
+        // No choice made yet: wear the newest theme earned (design/09 §3), so the L50 gift shows at once.
+        return owned.first { $0.id == pick } ?? owned.last ?? .classic
+    }
+
+    // MARK: Sign in with Apple
+
+    /// Links this account to the Apple ID. If the Apple ID already has an account (another phone), the server moves
+    /// this device to it and merges what was played here; progress only goes up and items add, so nothing is lost.
+    func linkApple(identityToken: String, authorizationCode: String?) async throws {
+        await sync() // items used or won here go to this account first; the merge job carries them over
+        let r = try await api.linkApple(.init(identityToken: identityToken, authorizationCode: authorizationCode))
+        appleLinked = true
+        Analytics.log("apple_link", ["highest_level": store?.highestCompleted ?? 0, "merged": r.merged ? 1 : 0])
+        await refresh()
+        if r.merged { await sync() } // local progress up to the merged account
+    }
+
     // MARK: Account (design/08)
 
     /// GET /v1/account/export, saved as a JSON file for the share sheet.
@@ -178,6 +222,9 @@ final class Backend: ObservableObject {
         lastReward = nil
         defaults.removeObject(forKey: "inventory.rewarded")
         entitlements = []
+        cosmetics = []
+        equippedTheme = nil
+        appleLinked = false
         config = [:]
         for k in ["config.values", "config.etag"] { defaults.removeObject(forKey: k) }
         store?.reset()

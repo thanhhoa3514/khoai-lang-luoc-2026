@@ -4,7 +4,7 @@ import DeviceCheck
 
 /// Wire types for the Go backend (backend/internal/*). Bodies are camelCase; bootstrap query params are snake_case.
 enum Wire {
-    struct ErrorBody: Decodable { struct E: Decodable { let code: String; let message: String }; let error: E }
+    struct ErrorBody: Decodable { struct E: Decodable { let code: String; let message: String; let requestId: String? }; let error: E }
     struct Challenge: Decodable { let challenge: String }
     struct AnonymousRequest: Encodable {
         let deviceId: String, platform: String, appVersion: String, appBuild: Int
@@ -12,6 +12,23 @@ enum Wire {
         var attestKeyId: String?, challenge: String?, attestationObject: String?
     }
     struct RefreshRequest: Encodable { let refreshToken: String }
+    struct AppleLinkRequest: Encodable { let identityToken: String; let authorizationCode: String? }
+    /// `merged`: this Apple ID already had an account; the tokens are for that one and this device moved to it.
+    struct AppleLinkResponse: Decodable {
+        let userId: UUID
+        let merged: Bool
+        let accessToken: String?
+        let refreshToken: String?
+    }
+    struct DeviceUpdate: Encodable {
+        let pushToken: String?
+        let pushEnabled: Bool
+        let timezone: String
+        let appVersion: String
+        let appBuild: Int
+    }
+    /// `t_inventory_cosmetic` row (bootstrap `cosmetics`).
+    struct Cosmetic: Codable, Equatable { let type: String; let id: String; let isEquipped: Bool; let source: String }
     struct Tokens: Decodable { let accessToken: String; let refreshToken: String; let expiresIn: Int; let userId: UUID }
 
     struct Progress: Codable {
@@ -35,15 +52,17 @@ enum Wire {
         let progress: Progress
         let wallets: [String: Int]
         let entitlements: [Entitlement]
+        let cosmetics: [Cosmetic]
         let config: ConfigBlock
         init(from d: Decoder) throws {
             let c = try d.container(keyedBy: K.self)
             progress = try c.decode(Progress.self, forKey: .progress)
             wallets = try c.decodeIfPresent([String: Int].self, forKey: .wallets) ?? [:]
             entitlements = try c.decodeIfPresent([Entitlement].self, forKey: .entitlements) ?? []
+            cosmetics = try c.decodeIfPresent([Cosmetic].self, forKey: .cosmetics) ?? []
             config = try c.decode(ConfigBlock.self, forKey: .config)
         }
-        private enum K: String, CodingKey { case progress, wallets, entitlements, config }
+        private enum K: String, CodingKey { case progress, wallets, entitlements, cosmetics, config }
     }
     struct ProgressSync: Encodable { let highestLevel: Int; let levelsCompleted: Int }
     /// One wallet change made offline (design/02 §3). `use`: delta < 0 with a fresh requestId; `reward`: a level gift
@@ -115,6 +134,19 @@ enum JSONValue: Codable, Hashable {
 enum APIError: Error {
     case offline
     case server(status: Int, code: String, body: Data)
+
+    /// The id the backend logged this request under (we send X-Request-Id; error bodies echo it). Testers quote it
+    /// when they report a problem, so a log search finds the request at once.
+    var requestId: String? {
+        guard case .server(_, _, let body) = self else { return nil }
+        return (try? APIClient.decoder.decode(Wire.ErrorBody.self, from: body))?.error.requestId
+    }
+
+    /// "Message (Error code: 1a2b3c4d5e6f)" for alerts; offline errors have no code because nothing reached the server.
+    static func describe(_ message: String, _ error: Error) -> String {
+        guard let id = (error as? APIError)?.requestId else { return message }
+        return "\(message)\n\nError code: \(id)"
+    }
 }
 
 /// HTTP client with anonymous auth. One refresh at a time: two parallel refreshes would reuse the
@@ -170,6 +202,22 @@ actor APIClient {
         try await send("POST", path, body: body)
     }
 
+    func put<T: Decodable, B: Encodable>(_ path: String, _ body: B) async throws -> T {
+        try await send("PUT", path, body: body)
+    }
+
+    /// POST /v1/auth/apple. On a merge the old session is revoked, so the returned tokens replace ours at once.
+    func linkApple(_ body: Wire.AppleLinkRequest) async throws -> Wire.AppleLinkResponse {
+        let r: Wire.AppleLinkResponse = try await post("v1/auth/apple", body)
+        if r.merged, let a = r.accessToken, let rt = r.refreshToken {
+            accessToken = a
+            userId = r.userId
+            Keychain.set("refreshToken", rt)
+            Keychain.set("userId", r.userId.uuidString)
+        }
+        return r
+    }
+
     func raw(_ method: String, _ path: String) async throws -> Data {
         try await authed { try await self.request(method, path, query: [:], body: Optional<Int>.none, auth: true) }
     }
@@ -200,12 +248,27 @@ actor APIClient {
             req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         }
         if auth, let accessToken { req.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization") }
+        // Short enough to read out or type; the backend keeps ids of ≤ 64 printable ASCII characters (httpx.go).
+        req.setValue("ios-" + UUID().uuidString.replacingOccurrences(of: "-", with: "").prefix(12).lowercased(),
+                      forHTTPHeaderField: "X-Request-Id")
         let data: Data, resp: URLResponse
         do { (data, resp) = try await session.data(for: req) } catch { throw APIError.offline }
         let status = (resp as? HTTPURLResponse)?.statusCode ?? 0
         guard (200..<300).contains(status) else {
             let code = (try? Self.decoder.decode(Wire.ErrorBody.self, from: data))?.error.code ?? "http_\(status)"
-            throw APIError.server(status: status, code: code, body: data)
+            // Errors from a proxy have no JSON body; keep the id we sent so the alert can still show it.
+            var body = data
+            if (try? Self.decoder.decode(Wire.ErrorBody.self, from: data)) == nil,
+               let id = req.value(forHTTPHeaderField: "X-Request-Id"),
+               let made = try? JSONSerialization.data(withJSONObject: ["error": ["code": code, "message": "", "requestId": id]]) {
+                body = made
+            }
+            let err = APIError.server(status: status, code: code, body: body)
+            // Settings shows the last one, so a tester can quote it even when no alert came up.
+            if let id = err.requestId {
+                UserDefaults.standard.set("\(id) · \(status) · \(Date().formatted(date: .abbreviated, time: .shortened))", forKey: "api.lastError")
+            }
+            throw err
         }
         return data
     }

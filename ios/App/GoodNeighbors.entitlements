@@ -5,5 +5,13 @@
 	<!-- App Attest for /v1/auth/anonymous; the backend requires it in production (APPLE_ATTEST_REQUIRE). -->
 	<key>com.apple.developer.devicecheck.appattest-environment</key>
 	<string>production</string>
+	<!-- Account linking (POST /v1/auth/apple) so progress survives a new phone. -->
+	<key>com.apple.developer.applesignin</key>
+	<array>
+		<string>Default</string>
+	</array>
+	<!-- Daily reminder (backend/internal/push, APNs). Xcode switches it to production when exporting for the App Store. -->
+	<key>aps-environment</key>
+	<string>development</string>
 </dict>
 </plist>

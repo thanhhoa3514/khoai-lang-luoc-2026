@@ -32,6 +32,7 @@ final class LevelStore: ObservableObject {
         let fresh = completed.insert(id).inserted
         defaults.set(Array(completed).sorted(), forKey: "completed")
         defaults.removeObject(forKey: "board." + id)
+        defaults.removeObject(forKey: "marks." + id)
         didComplete?(id, fresh)
     }
 
@@ -49,7 +50,7 @@ final class LevelStore: ObservableObject {
 
     /// After account deletion.
     func reset() {
-        for l in levels { defaults.removeObject(forKey: "board." + l.id) }
+        for l in levels { for k in ["board.", "marks."] { defaults.removeObject(forKey: k + l.id) } }
         completed = []
         defaults.removeObject(forKey: "completed")
     }
@@ -62,6 +63,27 @@ final class LevelStore: ObservableObject {
             if let r = Int(k) { out[r] = v }
         }
         return out
+    }
+
+    /// Crosses on the building: "n" = the player's notes, "p" = smart_pencil results (paid for, so kept too).
+    /// resident → bit mask of units.
+    func savedMarks(_ id: String) -> GameModel.Marks {
+        let raw = defaults.dictionary(forKey: "marks." + id) as? [String: [String: Int]] ?? [:]
+        func decode(_ d: [String: Int]?) -> [Int: UInt64] {
+            var out: [Int: UInt64] = [:]
+            for (k, v) in d ?? [:] { if let r = Int(k), v > 0 { out[r] = UInt64(v) } }
+            return out
+        }
+        return GameModel.Marks(notes: decode(raw["n"]), pencil: decode(raw["p"]))
+    }
+
+    func saveMarks(_ id: String, _ m: GameModel.Marks) {
+        func encode(_ d: [Int: UInt64]) -> [String: Int] {
+            var out: [String: Int] = [:]
+            for (k, v) in d where v != 0 { out[String(k)] = Int(v) }
+            return out
+        }
+        defaults.set(["n": encode(m.notes), "p": encode(m.pencil)], forKey: "marks." + id)
     }
 
     func saveBoard(_ id: String, _ board: [Int: Int]) {

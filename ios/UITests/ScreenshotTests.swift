@@ -20,6 +20,31 @@ final class ScreenshotTests: XCTestCase {
         }
     }
 
+    /// Neighborhood 1 finished: lit streets, the L50 theme on the buildings, neighborhood 2 below.
+    func testHomeNeighborhood() {
+        each(["-uiCompleted", "50"]) { app, tag in
+            XCTAssert(app.navigationBars["Good Neighbors"].waitForExistence(timeout: 10))
+            app.swipeUp()
+            app.swipeUp()
+            shot(app, "home-50", tag)
+        }
+    }
+
+    /// L18: free notes. Pick a resident, turn notes on, cross out two empty units.
+    func testNotes() {
+        each(["-uiCompleted", "17", "-uiLevel", "18"]) { app, tag in
+            let notes = app.buttons["notes"]
+            XCTAssert(notes.waitForExistence(timeout: 10))
+            app.buttons.matching(NSPredicate(format: "label ENDSWITH ', waiting'")).firstMatch.tap()
+            notes.tap()
+            let empty = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Unit' AND label ENDSWITH ', empty'"))
+            for _ in 0..<2 where empty.firstMatch.exists { empty.firstMatch.tap() }
+            XCTAssertGreaterThan(app.buttons.matching(NSPredicate(format: "label ENDSWITH ', crossed out'")).count, 0)
+            shot(app, "L18-notes", tag)
+            audit(app, "L18-notes", tag)
+        }
+    }
+
     func testFirstLevel() {
         each(["-uiLevel", "1"]) { app, tag in
             XCTAssert(app.navigationBars["L1"].waitForExistence(timeout: 10))

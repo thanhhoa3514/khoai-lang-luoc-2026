@@ -31,6 +31,8 @@ struct Features: Equatable {
         if number < 22 { return [1, 2] }
         return [1, 3, 2]
     }
+    /// Free manual notes ("can't live here" crosses), from L18 for T2 on bigger grids (design/01 §1).
+    var notes: Bool { number >= 18 }
     /// L1: a hand shows every move, and only the target unit lights up.
     var guideEveryMove: Bool { number == 1 }
     /// L2: after this many moves that upset someone, the right unit blinks.
@@ -53,6 +55,7 @@ struct Features: Equatable {
         switch number {
         case 1: return "Drag Mabel next to June."
         case 7: return "Undo is free. Use it anytime."
+        case 18: return "New: Notes. Cross out units someone can't live in."
         default: return nil
         }
     }

@@ -5,6 +5,7 @@ struct GoodNeighborsApp: App {
     @StateObject private var store: LevelStore
     @StateObject private var backend: Backend
     @StateObject private var plus = PlusStore()
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @Environment(\.scenePhase) private var phase
     private let ui = UITestConfig.current
 
@@ -30,6 +31,7 @@ struct GoodNeighborsApp: App {
                     if ui != nil { return }
                     plus.start(backend)
                     await backend.refresh()
+                    await Push.shared.registerIfAllowed()
                 }
         }
         .onChange(of: phase) { _, p in
