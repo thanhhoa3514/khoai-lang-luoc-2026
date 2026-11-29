@@ -50,11 +50,16 @@ struct GameView: View {
                     Text(c).font(.callout).foregroundStyle(.secondary)
                 }
                 BuildingView(model: model, cell: cell)
-                // The explanation wins space over the rules list, which scrolls.
-                if let h = model.hint, !h.text.isEmpty {
-                    HintBanner(text: h.text).layoutPriority(1)
-                } else if let n = model.itemNote {
-                    HintBanner(text: [n]).layoutPriority(1)
+                // The explanation wins space over the rules list, up to 30% of the screen; longer ones scroll
+                // inside so the tray stays in view (large text on a small iPhone).
+                if let text = model.hint.flatMap({ $0.text.isEmpty ? nil : $0.text }) ?? model.itemNote.map({ [$0] }) {
+                    ViewThatFits(in: .vertical) {
+                        HintBanner(text: text)
+                        ScrollView { HintBanner(text: text) }
+                    }
+                    .frame(maxHeight: geo.size.height * 0.3)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .layoutPriority(1)
                 }
                 TrayView(model: model, cell: cell)
                 ScrollView {
@@ -301,7 +306,8 @@ struct UnitCell: View {
             } else if model.ruledOut(index) {
                 Image(systemName: "xmark").font(.system(size: size * 0.4, weight: .light)).foregroundStyle(.secondary)
             } else {
-                Text(model.puzzle.grid.label(index)).font(.caption2).foregroundStyle(.primary.opacity(0.7))
+                Text(model.puzzle.grid.label(index)).font(.caption2).lineLimit(1).minimumScaleFactor(0.5)
+                    .foregroundStyle(.primary.opacity(0.7))
             }
         }
         .frame(width: size, height: size)

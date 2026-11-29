@@ -53,7 +53,7 @@ struct PaywallView: View {
                         if loadFailed {
                             VStack(spacing: 8) {
                                 Text("Couldn't load prices. Check your connection.").font(.callout).foregroundStyle(.secondary)
-                                Button("Try Again") { Task { await load() } }.buttonStyle(.bordered)
+                                Button("Try Again") { Task { await load() } }.buttonStyle(.borderedProminent)
                             }
                         } else {
                             ProgressView().task { await load() }
