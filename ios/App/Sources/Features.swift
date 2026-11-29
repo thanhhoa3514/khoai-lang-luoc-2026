@@ -12,18 +12,35 @@ struct Features: Equatable {
     }
 
     let number: Int
+    /// The Daily (design/06 §1, design/01 §6): every tool the campaign has taught, notes always on, no pencil, no skip,
+    /// no level captions or auto-hints. `number` stays high so the campaign thresholds read "open".
+    let daily: Bool
 
     init(levelID: String) {
         number = Int(levelID.drop(while: { !$0.isNumber })) ?? 999
+        daily = false
+        highest = 0
+    }
+
+    /// Never parse a Daily id ("daily-2026-11-29") as a level number: it would read as level 2026.
+    /// `highest`: campaign level reached, so Mistake Check shows only after its L30 gift (no empty button → Shop).
+    static func forDaily(highest: Int) -> Features { Features(number: 999, daily: true, highest: highest) }
+
+    private let highest: Int
+
+    private init(number: Int, daily: Bool, highest: Int) {
+        self.number = number
+        self.daily = daily
+        self.highest = highest
     }
 
     var hintButton: Bool { number >= 3 }
     var undo: Bool { number >= 7 }
     /// `check_mistakes`: the gift comes with solving L30 (the server grants level gifts only once the level is done),
     /// so the button appears from L31 with 2 in the wallet instead of opening the shop on the intro level.
-    var check: Bool { number > 30 }
+    var check: Bool { daily ? highest >= 30 : number > 30 }
     /// `smart_pencil`: same, gift at L40, button from L41 (design/02 §2).
-    var pencil: Bool { number > 40 }
+    var pencil: Bool { !daily && number > 40 }
     /// Order of reveals on repeated taps of the hint button: tier 1, then 3 (taught), then 2 (told).
     var hintTiers: [Int] {
         if number < 3 { return [] }
@@ -49,7 +66,7 @@ struct Features: Equatable {
     /// Attribute icons on residents, from the first `ATTR_*` level (design/01 §2).
     var attrIcons: Bool { number >= 35 }
     /// Level 9 of every street is the special building (design/01 §3.2).
-    var special: Bool { number % 10 == 9 }
+    var special: Bool { !daily && number % 10 == 9 }
     /// At most one short line per screen in L1–10 (design/03 §3).
     var caption: String? {
         switch number {

@@ -11,6 +11,14 @@ final class GameModel: ObservableObject {
         var residents: Set<Int>
         var unit: Int?
         var text: [String]
+        /// Tier 3 (design/05 §6): up to 3 sentences on one page, else 2 per page. "Next" is free: same hint.
+        var pages: [[HintSentence]] = []
+        var page = 0
+        /// Units the current page talks about (bit i = unit i).
+        var lit: UInt64 { page < pages.count ? pages[page].reduce(0) { $0 | $1.highlight } : 0 }
+        var hasNextPage: Bool { page + 1 < pages.count }
+        /// Tiers the economy gate refused for this move.
+        var skipped: Set<Int> = []
     }
 
     struct Bubble: Equatable {
@@ -77,14 +85,21 @@ final class GameModel: ObservableObject {
     /// Crosses added in notes mode (design/09 §1: is the free tool used?).
     private(set) var notesUsed = 0
     private(set) var autoHintShown = false
+    /// Economy gate (design/02 §3), asked once per tier when the hint button would show it; it also charges.
+    /// False skips tier 1 and 3; for the last tier it calls `onHintBlocked`. Default: every tier free.
+    var allowTier: (Int) -> Bool = { _ in true }
+    var onHintBlocked: (Int) -> Void = { _ in }
+    /// Share card (design/06 §4): residents ever put in a wrong unit, and ones placed where a tier-2 hint pointed.
+    private(set) var movedWrong: Set<Int> = []
+    private(set) var placedByHint: Set<Int> = []
 
-    init(level: Level, saved: [Int: Int], marks: Marks = Marks(), onChange: @escaping ([Int: Int]) -> Void,
-         onMarks: @escaping (Marks) -> Void = { _ in }) {
+    init(level: Level, saved: [Int: Int], marks: Marks = Marks(), features: Features? = nil,
+         onChange: @escaping ([Int: Int]) -> Void, onMarks: @escaping (Marks) -> Void = { _ in }) {
         // Bundled levels are checked by BundledPackTests, so this cannot fail in a shipped build.
         guard let p = try? Puzzle(level) else { fatalError("invalid level \(level.id)") }
         self.level = level
         puzzle = p
-        features = Features(levelID: level.id)
+        self.features = features ?? Features(levelID: level.id)
         engine = HintEngine(puzzle: p)
         self.onChange = onChange
         self.onMarks = onMarks
@@ -200,6 +215,11 @@ final class GameModel: ObservableObject {
         var b = board
         if let o = other { b[o] = board[r] }
         b[r] = u
+        if let s = engine?.solution, r < s.count {
+            if s[r] != u { movedWrong.insert(r) }
+            if let o = other, let ou = b[o], o < s.count, s[o] != ou { movedWrong.insert(o) }
+        }
+        if hint?.unit == u, hint?.residents.contains(r) == true { placedByHint.insert(r) }
         let before = upset()
         commit(b)
         react(moved: r, before: before)
@@ -298,15 +318,41 @@ final class GameModel: ObservableObject {
     }
 
     /// Each tap goes one step further along `features.hintTiers` for the same move.
+    /// A tier the gate refused is skipped (tier 1 out of free ones, tier 3 locked) and never shown for this move.
     func askHint() {
         let tiers = features.hintTiers
-        guard !tiers.isEmpty else { return }
-        let stage = hint.map { min($0.stage + 1, tiers.count - 1) } ?? 0
-        hintsByTier[tiers[stage], default: 0] += 1
-        reveal(stage: stage, tiers: tiers)
+        guard !tiers.isEmpty, let engine else { return }
+        // A wrong board: say so, free, whatever tier is next (design/02 §3: no charge for "someone is wrong").
+        if case .inconsistent = engine.hint(board: board) {
+            hintsByTier[tiers[0], default: 0] += 1
+            reveal(stage: 0, tiers: tiers)
+            return
+        }
+        let from = hint.map { $0.stage + 1 } ?? 0
+        guard from < tiers.count else { return } // already at the last tier: tapping again must not charge again
+        var skipped = hint?.skipped ?? []
+        for stage in from..<tiers.count {
+            let tier = tiers[stage]
+            if allowTier(tier) {
+                hintsByTier[tier, default: 0] += 1
+                reveal(stage: stage, tiers: tiers, skipped: skipped)
+                return
+            }
+            skipped.insert(tier)
+            if stage == tiers.count - 1 { onHintBlocked(tier) }
+        }
     }
 
-    private func reveal(stage: Int, tiers: [Int]) {
+    /// Tier 3 "Next": the rest of the same explanation, free and not counted as another hint.
+    func nextHintPage() {
+        guard var h = hint, h.hasNextPage else { return }
+        h.page += 1
+        h.text = h.pages[h.page].map { HintText.english($0) }
+        if let r = h.pages[h.page].compactMap(\.rule).first { h.rule = r }
+        hint = h
+    }
+
+    private func reveal(stage: Int, tiers: [Int], skipped: Set<Int> = []) {
         guard let engine else { return }
         switch engine.hint(board: board) {
         case .solved:
@@ -314,16 +360,40 @@ final class GameModel: ObservableObject {
         case .inconsistent(let rule):
             hint = HintDisplay(stage: 0, rule: rule, residents: [], unit: nil, text: [inconsistentText])
         case .next(let seg):
-            let shown = Set(tiers.prefix(stage + 1))
+            let shown = Set(tiers.prefix(stage + 1)).subtracting(skipped)
             var h = HintDisplay(stage: stage, rule: seg.tier1Rule, residents: Set(seg.tier1Residents), unit: nil, text: [])
+            h.skipped = skipped
             if shown.contains(2) {
                 h.residents = [seg.placement.resident]
                 h.unit = seg.placement.unit
             }
             if shown.contains(3) {
-                h.text = HintText.sentences(seg.steps, puzzle: puzzle).map { HintText.english($0) }
+                let all = HintText.sentences(seg.steps, puzzle: puzzle)
+                h.pages = all.count <= 3 ? [all] : stride(from: 0, to: all.count, by: 2).map { Array(all[$0..<min($0 + 2, all.count)]) }
+                h.text = (h.pages.first ?? []).map { HintText.english($0) }
+                if let r = h.pages.first?.compactMap(\.rule).first { h.rule = r }
             }
             hint = h
+        }
+    }
+
+    // MARK: Daily (design/06)
+
+    /// "sha256:…" of the finished board, for the server's check of a Daily result.
+    var solutionHash: String? {
+        let s = (0..<residentCount).compactMap { unit(of: $0) }
+        return s.count == residentCount ? puzzle.solutionHash(s) : nil
+    }
+
+    /// Share card rows, top floor first (design/06 §4).
+    var shareRows: [String] {
+        let g = puzzle.grid
+        return (1...g.rows).reversed().map { floor in
+            (1...g.cols).map { unit -> String in
+                guard let r = occupant(g.index(floor: floor, unit: unit)), !isGiven(r) else { return "⬜" }
+                if placedByHint.contains(r) { return "🟨" }
+                return movedWrong.contains(r) ? "🟧" : "🟩"
+            }.joined()
         }
     }
 

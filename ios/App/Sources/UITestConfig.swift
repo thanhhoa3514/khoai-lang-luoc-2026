@@ -9,6 +9,8 @@ import PuzzleCore
 /// -uiWallet a:2,b:1       item balances
 /// -uiDark                 dark appearance (text size: -UIPreferredContentSizeCategoryName)
 /// -uiPaywall              present the Plus paywall
+/// -uiDaily N              LN is today's Daily (with -uiAlmostSolved: its board minus one resident)
+/// -uiDailyDone            today's Daily is already solved (result screen)
 struct UITestConfig {
     let completed: Int
     let level: Int?
@@ -16,6 +18,8 @@ struct UITestConfig {
     let wallet: [String: Int]
     let dark: Bool
     let paywall: Bool
+    let daily: Int?
+    let dailyDone: Bool
     let defaults: UserDefaults
 
     static let current: UITestConfig? = {
@@ -32,22 +36,35 @@ struct UITestConfig {
         }
         return UITestConfig(completed: value("-uiCompleted").flatMap(Int.init) ?? 0, level: value("-uiLevel").flatMap(Int.init),
                             almostSolved: a.contains("-uiAlmostSolved"), wallet: wallet, dark: a.contains("-uiDark"),
-                            paywall: a.contains("-uiPaywall"), defaults: d)
+                            paywall: a.contains("-uiPaywall"), daily: value("-uiDaily").flatMap(Int.init),
+                            dailyDone: a.contains("-uiDailyDone"), defaults: d)
         #else
         return nil
         #endif
     }()
 
     @MainActor
-    func apply(store: LevelStore, backend: Backend) {
+    func apply(store: LevelStore, backend: Backend, daily dailyStore: DailyStore) {
         store.restore(upTo: completed)
         backend.seedForUITest(wallets: wallet)
-        if let n = level, almostSolved, n >= 1, n <= store.levels.count, let p = try? Puzzle(store.levels[n - 1]),
-           let engine = HintEngine(puzzle: p) {
+        func almost(_ l: Level) -> [Int: Int]? {
+            guard let p = try? Puzzle(l), let engine = HintEngine(puzzle: p) else { return nil }
             var board: [Int: Int] = [:]
             for r in 0..<p.residentIDs.count where p.givens[r] == nil { board[r] = engine.solution[r] }
             if let last = board.keys.max() { board[last] = nil }
-            store.saveBoard(store.levels[n - 1].id, board)
+            return board
+        }
+        if let n = level, almostSolved, n >= 1, n <= store.levels.count, let b = almost(store.levels[n - 1]) {
+            store.saveBoard(store.levels[n - 1].id, b)
+        }
+        if let n = daily, n >= 1, n <= store.levels.count {
+            let l = store.levels[n - 1]
+            dailyStore.fixture = l
+            if almostSolved, let b = almost(l) { dailyStore.saveBoard(dailyStore.today, b) }
+            if dailyDone {
+                dailyStore.seed(.init(date: dailyStore.today, solveMs: 161_000, hints: 1, mistakes: 1,
+                                 rows: ["🟩🟧🟩", "🟩🟨⬜", "🟩🟩🟩"]))
+            }
         }
         if paywall { backend.paywall = .settings }
     }

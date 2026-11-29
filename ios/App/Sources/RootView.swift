@@ -10,10 +10,12 @@ struct RootView: View {
     @State private var path: [Int] = []
     @State private var showSettings = false
     @State private var openedFirstLevel = false
+    @State private var showDaily = false
 
     var body: some View {
         NavigationStack(path: $path) {
-            LevelListView(path: $path)
+            LevelListView(path: $path) { showDaily = true }
+                .navigationDestination(isPresented: $showDaily) { DailyScreen() }
                 .toolbar {
                     Button { showSettings = true } label: { Image(systemName: "gearshape") }
                         .accessibilityLabel("Settings")
@@ -46,6 +48,7 @@ struct RootView: View {
 struct LevelListView: View {
     @EnvironmentObject private var store: LevelStore
     @Binding var path: [Int]
+    let openDaily: () -> Void
 
     private var next: Int? { store.levels.indices.first { store.isUnlocked($0) && !store.completed.contains(store.levels[$0].id) } }
 
@@ -53,6 +56,8 @@ struct LevelListView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 if let n = next { continueCard(n) }
+                // design/01 §6: the Daily opens once the campaign has taught enough (after L12).
+                if store.highestCompleted >= 12 { DailyCard(open: openDaily) }
                 ForEach(Array(stride(from: 0, to: store.levels.count, by: 10)), id: \.self) { start in
                     let street = start / 10
                     if street % 5 == 0 {

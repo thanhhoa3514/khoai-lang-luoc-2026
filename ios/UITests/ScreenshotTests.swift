@@ -62,6 +62,44 @@ final class ScreenshotTests: XCTestCase {
             hint.tap()
             shot(app, "L22-hint-tier3", tag)
             audit(app, "L22-hint", tag)
+            // Longer explanations come 2 sentences a page; Next is free and lights the units of that page.
+            let next = app.buttons["hint.next"]
+            if next.waitForExistence(timeout: 2) {
+                next.tap()
+                shot(app, "L22-hint-tier3-page2", tag)
+            }
+        }
+    }
+
+    /// Daily from the home card: an almost solved board, hint to tier 2, last move, result with the share card.
+    func testDaily() {
+        each(["-uiCompleted", "30", "-uiDaily", "26", "-uiAlmostSolved"]) { app, tag in
+            let card = app.buttons["daily"]
+            XCTAssert(card.waitForExistence(timeout: 10))
+            shot(app, "home-daily", tag)
+            card.tap()
+            let hint = app.buttons["Hint"]
+            XCTAssert(hint.waitForExistence(timeout: 10))
+            shot(app, "daily", tag)
+            audit(app, "daily", tag)
+            for _ in 0..<3 { hint.tap() }
+            app.buttons.matching(NSPredicate(format: "label ENDSWITH ', waiting'")).firstMatch.tap()
+            app.buttons.matching(NSPredicate(format: "label ENDSWITH ', suggested'")).firstMatch.tap()
+            XCTAssert(app.buttons["daily.share"].waitForExistence(timeout: 8))
+            sleep(1)
+            shot(app, "daily-result", tag)
+            audit(app, "daily-result", tag)
+        }
+    }
+
+    /// A solved Daily stays locked: the card says so and opens the result, not the puzzle.
+    func testDailyDone() {
+        each(["-uiCompleted", "30", "-uiDaily", "26", "-uiDailyDone"]) { app, tag in
+            let card = app.buttons["daily"]
+            XCTAssert(card.waitForExistence(timeout: 10))
+            card.tap()
+            XCTAssert(app.buttons["daily.share"].waitForExistence(timeout: 5))
+            shot(app, "daily-locked", tag)
         }
     }
 
@@ -125,9 +163,11 @@ final class ScreenshotTests: XCTestCase {
             XCTAssert(app.navigationBars["Settings"].waitForExistence(timeout: 5))
             shot(app, "settings", tag)
             audit(app, "settings", tag)
-            app.swipeUp()
+            // Settings is longer now (Account, Game sections): scroll until Delete account is on screen.
+            let delete = app.buttons["Delete account"].firstMatch
+            for _ in 0..<6 where !(delete.exists && delete.isHittable) { app.swipeUp() }
             shot(app, "settings-bottom", tag)
-            app.buttons["Delete account"].firstMatch.tap()
+            delete.tap()
             sleep(1)
             shot(app, "settings-delete-confirm", tag)
         }

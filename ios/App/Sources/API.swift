@@ -39,6 +39,7 @@ enum Wire {
         var hintFreeDay: String?
         var hintFreeUsed: Int = 0
         var syncVersion: Int64 = 0
+        var lastDailyDate: String?
     }
     struct Entitlement: Codable { let key: String; let productId: String; let status: String; let expiresAt: Date? }
     struct ConfigBlock: Decodable {
@@ -64,7 +65,34 @@ enum Wire {
         }
         private enum K: String, CodingKey { case progress, wallets, entitlements, cosmetics, config }
     }
-    struct ProgressSync: Encodable { let highestLevel: Int; let levelsCompleted: Int }
+    /// `hintFreeDay`/`hintFreeUsed` only while the hint economy is on (design/02 §8 `economy.hints`); nil is left out.
+    struct ProgressSync: Encodable {
+        let highestLevel: Int
+        let levelsCompleted: Int
+        var hintFreeDay: String? = nil
+        var hintFreeUsed: Int? = nil
+    }
+    /// One solved Daily (design/06 §1). Queued until the server acks it, so offline solves still count (72 h window).
+    struct DailyResult: Codable, Equatable {
+        let puzzleDate: String
+        let solveMs: Int
+        let hintsUsed: Int
+        let mistakes: Int
+        let isArchive: Bool
+        let tzOffsetMin: Int
+        let clientCompletedAt: Date
+        let solutionHash: String
+    }
+    struct DailyAck: Decodable { let puzzleDate: String; let accepted: Bool; let reason: String? }
+    /// GET /v1/daily/{date}. `puzzle` is PuzzleCore level JSON (design/09 §Backend); `id`/`grid` may be missing.
+    struct DailyPuzzle: Codable {
+        let date: String
+        let gridRows: Int
+        let gridCols: Int
+        let puzzle: JSONValue
+        let isArchive: Bool?
+    }
+    struct DailyStats: Decodable { let available: Bool; let totalPlayers: Int?; let fasterThanPct: Double? }
     /// One wallet change made offline (design/02 §3). `use`: delta < 0 with a fresh requestId; `reward`: a level gift
     /// from `levels.rewards` (the server swaps in its own idempotent id).
     struct InventoryOp: Codable, Equatable {
@@ -75,16 +103,24 @@ enum Wire {
         let levelRef: String?
         let clientCreatedAt: Date
     }
-    struct SyncRequest: Encodable { let requestId: String; let tzOffsetMin: Int; let inventoryOps: [InventoryOp]?; let progress: ProgressSync? }
+    struct SyncRequest: Encodable {
+        let requestId: String
+        let tzOffsetMin: Int
+        let inventoryOps: [InventoryOp]?
+        let progress: ProgressSync?
+        var dailyResults: [DailyResult]? = nil
+    }
     struct SyncResponse: Decodable {
         let wallets: [String: Int]
         let progress: Progress
+        let dailyResults: [DailyAck]
         init(from d: Decoder) throws {
             let c = try d.container(keyedBy: K.self)
             wallets = try c.decodeIfPresent([String: Int].self, forKey: .wallets) ?? [:]
             progress = try c.decode(Progress.self, forKey: .progress)
+            dailyResults = try c.decodeIfPresent([DailyAck].self, forKey: .dailyResults) ?? []
         }
-        private enum K: String, CodingKey { case wallets, progress }
+        private enum K: String, CodingKey { case wallets, progress, dailyResults }
     }
     struct Conflict: Decodable { let progress: Progress }
     struct VerifyRequest: Encodable { let signedTransaction: String }

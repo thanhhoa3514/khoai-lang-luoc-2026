@@ -30,15 +30,39 @@ struct GameView: View {
     @State private var startedAt = Date()
     @State private var showShop = false
     @EnvironmentObject private var backend: Backend
+    @EnvironmentObject private var plus: PlusStore
+    @Environment(\.scenePhase) private var phase
+
+    /// Set in the Daily: none of the campaign's side effects (progress, gifts, "Next building") apply there.
+    struct DailyContext {
+        let date: String
+        let number: Int?
+        let store: DailyStore
+    }
+    private let daily: DailyContext?
+    @State private var dailyResult: DailyStore.Result?
+    /// Daily solve time counts only while the app is in front, and survives leaving the screen.
+    @State private var activeMs = 0
 
     init(store: LevelStore, index: Int, onNext: @escaping (Int) -> Void) {
         let level = store.levels[index]
         self.store = store
         self.index = index
         self.onNext = onNext
+        daily = nil
         _model = StateObject(wrappedValue: GameModel(level: level, saved: store.savedBoard(level.id), marks: store.savedMarks(level.id),
                                                      onChange: { store.saveBoard(level.id, $0) },
                                                      onMarks: { store.saveMarks(level.id, $0) }))
+    }
+
+    init(daily level: Level, date: String, number: Int?, dailyStore: DailyStore, store: LevelStore) {
+        self.store = store
+        index = -1
+        onNext = { _ in }
+        daily = DailyContext(date: date, number: number, store: dailyStore)
+        _activeMs = State(initialValue: dailyStore.elapsedMs(date))
+        _model = StateObject(wrappedValue: GameModel(level: level, saved: dailyStore.savedBoard(date), features: .forDaily(highest: store.highestCompleted),
+                                                     onChange: { dailyStore.saveBoard(date, $0) }))
     }
 
     var body: some View {
@@ -53,9 +77,11 @@ struct GameView: View {
                 // The explanation wins space over the rules list, up to 30% of the screen; longer ones scroll
                 // inside so the tray stays in view (large text on a small iPhone).
                 if let text = model.hint.flatMap({ $0.text.isEmpty ? nil : $0.text }) ?? model.itemNote.map({ [$0] }) {
+                    let next: (() -> Void)? = model.hint?.hasNextPage == true ? { model.nextHintPage() } : nil
+                    let pages: String? = model.hint.flatMap { $0.pages.count > 1 ? "\($0.page + 1)/\($0.pages.count)" : nil }
                     ViewThatFits(in: .vertical) {
-                        HintBanner(text: text)
-                        ScrollView { HintBanner(text: text) }
+                        HintBanner(text: text, page: pages, onNext: next)
+                        ScrollView { HintBanner(text: text, page: pages, onNext: next) }
                     }
                     .frame(maxHeight: geo.size.height * 0.3)
                     .fixedSize(horizontal: false, vertical: true)
@@ -77,7 +103,7 @@ struct GameView: View {
         .overlay { bubbleOverlay.allowsHitTesting(false) }
         .overlay { handOverlay.allowsHitTesting(false) }
         .overlay { if showWin { solvedBanner } }
-        .navigationTitle(model.level.id)
+        .navigationTitle(daily.map { "Daily \(DailyStore.title($0.date, number: $0.number))" } ?? model.level.id)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItemGroup(placement: .bottomBar) {
@@ -126,13 +152,27 @@ struct GameView: View {
         }
         .onChange(of: showWin) { _, new in if new { Sound.shared.play(.win) } }
         .sheet(isPresented: $showShop) { ShopView() }
+        .sheet(item: $dailyResult) { r in DailyResultView(result: r, number: daily?.number) }
         .onAppear {
             model.start()
             if model.isSolved { showWin = true }
             startedAt = Date()
+            setUpHintGate()
             let d = model.level.difficulty
-            Analytics.log("level_start", ["level_ref": model.level.id, "score": d?.score ?? 0, "tmax": d?.tmax ?? "",
-                                          "grid": "\(model.puzzle.grid.rows)x\(model.puzzle.grid.cols)"])
+            if let daily {
+                Analytics.log("daily_start", ["daily_n": daily.number ?? 0, "puzzle_date": daily.date, "is_archive": 0,
+                                              "grid": "\(model.puzzle.grid.rows)x\(model.puzzle.grid.cols)"])
+            } else {
+                Analytics.log("level_start", ["level_ref": model.level.id, "score": d?.score ?? 0, "tmax": d?.tmax ?? "",
+                                              "grid": "\(model.puzzle.grid.rows)x\(model.puzzle.grid.cols)"])
+            }
+        }
+        .onDisappear { saveDailyTime() }
+        .onChange(of: phase) { old, new in
+            // Background time never counts: bank the time only when leaving .active, restart only on return.
+            guard daily != nil else { return }
+            if old == .active { saveDailyTime() }
+            if new == .active { startedAt = Date() }
         }
         .task(id: model.moveCount) { await idleTimer() }
         .task(id: model.bubble?.id) {
@@ -142,6 +182,10 @@ struct GameView: View {
         }
         .onChange(of: model.isSolved) { _, solved in
             guard solved else { showWin = false; return }
+            if let daily {
+                finishDaily(daily)
+                return
+            }
             Analytics.log("level_complete", [
                 "level_ref": model.level.id, "solve_ms": Int(Date().timeIntervalSince(startedAt) * 1000),
                 "hints_t1": model.hintsByTier[1] ?? 0, "hints_t2": model.hintsByTier[2] ?? 0, "hints_t3": model.hintsByTier[3] ?? 0,
@@ -162,7 +206,7 @@ struct GameView: View {
     private func itemButton(_ item: Item, title: String, ready: Bool, act: @escaping () -> Bool) -> some View {
         let n = backend.balance(item)
         return Button {
-            if n == 0 { showShop = true } else if act() { backend.use(item, level: model.level.id) }
+            if n == 0 { showShop = true } else if act() { backend.use(item, level: daily == nil ? model.level.id : nil) }
         } label: {
             // iOS 26 bottom bars draw a Label as its icon only, so the balance is part of the content.
             HStack(spacing: 4) {
@@ -176,6 +220,63 @@ struct GameView: View {
         .disabled(n > 0 && !ready)
         .accessibilityLabel("\(item.name), \(n) left")
         .accessibilityIdentifier("item.\(item.rawValue)")
+    }
+
+    // MARK: Daily (design/06)
+
+    private func saveDailyTime() {
+        guard let daily, !model.isSolved else { return }
+        activeMs += Int(Date().timeIntervalSince(startedAt) * 1000)
+        startedAt = Date()
+        daily.store.saveElapsed(daily.date, activeMs)
+    }
+
+    /// Locks the puzzle, queues the result for the server (it decides the streak) and shows the result screen.
+    private func finishDaily(_ daily: DailyContext) {
+        let ms = max(1, activeMs + Int(Date().timeIntervalSince(startedAt) * 1000))
+        let hints = model.hintsByTier.values.reduce(0, +)
+        let r = DailyStore.Result(date: daily.date, solveMs: ms, hints: hints, mistakes: model.wrongMoves, rows: model.shareRows)
+        daily.store.finish(r)
+        if let hash = model.solutionHash {
+            backend.queueDaily(.init(puzzleDate: daily.date, solveMs: ms, hintsUsed: hints, mistakes: model.wrongMoves,
+                                     isArchive: false, tzOffsetMin: TimeZone.current.secondsFromGMT() / 60,
+                                     clientCompletedAt: Date(), solutionHash: hash))
+        }
+        let streak = backend.streak(after: daily.date)
+        Analytics.log("daily_complete", [
+            "daily_n": daily.number ?? 0, "puzzle_date": daily.date, "solve_ms": ms, "hints": hints, "streak": streak, "is_archive": 0,
+            "hints_t1": model.hintsByTier[1] ?? 0, "hints_t2": model.hintsByTier[2] ?? 0, "hints_t3": model.hintsByTier[3] ?? 0,
+            "mistakes": model.wrongMoves, "undos": model.undos, "items_used": model.itemsUsed, "notes_used": model.notesUsed,
+        ])
+        model.celebrate()
+        Task {
+            try? await Task.sleep(for: .seconds(reduceMotion ? 0.2 : 1.2))
+            showWin = true
+            dailyResult = r
+        }
+    }
+
+    // MARK: Hint economy (design/02 §3, §8)
+
+    /// Off (`economy.hints` disabled, Plus) every tier is free. On: tier 1 from today's free ones (L1–10 always free),
+    /// tier 3 once as a gift and in the Daily before L26, tier 2 spends a `hint` and opens the shop at 0.
+    private func setUpHintGate() {
+        let backend = backend, plus = plus, isDaily = daily != nil
+        let number = model.features.number, highest = store.highestCompleted
+        let levelRef = isDaily ? nil : model.level.id
+        let shop = $showShop
+        model.allowTier = { tier in
+            guard backend.hintEconomy, !plus.isPlus(backend) else { return true }
+            switch tier {
+            case 1: return (!isDaily && number <= 10) || backend.takeFreeHint()
+            case 3: return (isDaily && highest < 26) || backend.takeTier3Intro()
+            default: return backend.use(.hint, level: levelRef)
+            }
+        }
+        let m = model
+        m.onHintBlocked = { [weak m] tier in
+            if tier == 2 { shop.wrappedValue = true } else { m?.itemNote = "No free hints left today. More tomorrow." }
+        }
     }
 
     /// Cells shrink with the screen and the grid (4×5 on a 375pt iPhone SE), never below the 44pt touch target.
@@ -239,7 +340,22 @@ struct GameView: View {
         }
     }
 
-    private var solvedBanner: some View {
+    @ViewBuilder private var solvedBanner: some View {
+        if let daily {
+            VStack(spacing: 12) {
+                Text("Everyone is happy!").font(.title2.bold())
+                Button("See result") { dailyResult = daily.store.results[daily.date] }
+                    .buttonStyle(.borderedProminent)
+            }
+            .padding(24)
+            .background(RoundedRectangle(cornerRadius: 16).fill(.regularMaterial))
+            .shadow(radius: 8)
+        } else {
+            levelBanner
+        }
+    }
+
+    private var levelBanner: some View {
         VStack(spacing: 12) {
             Text("Everyone is happy!").font(.title2.bold())
             if let r = backend.lastReward, r.level == model.level.id {
@@ -271,16 +387,31 @@ struct GameView: View {
 
 struct HintBanner: View {
     let text: [String]
+    /// "1/3" when a tier-3 explanation has more pages.
+    var page: String? = nil
+    var onNext: (() -> Void)? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             ForEach(text, id: \.self) { Text($0).fixedSize(horizontal: false, vertical: true) }
+            if page != nil || onNext != nil {
+                HStack {
+                    if let page { Text(page).font(.caption).foregroundStyle(.secondary).monospacedDigit() }
+                    Spacer()
+                    if let onNext {
+                        Button("Next", action: onNext)
+                            .font(.callout.weight(.semibold))
+                            .buttonStyle(.bordered)
+                            .accessibilityIdentifier("hint.next")
+                    }
+                }
+            }
         }
         .font(.callout)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
         .background(RoundedRectangle(cornerRadius: 12).fill(Color.yellow.opacity(0.2)))
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: onNext == nil ? .combine : .contain)
     }
 }
 
@@ -320,12 +451,18 @@ struct UnitCell: View {
     var body: some View {
         let r = model.occupant(index)
         let lit = model.hint?.unit == index
+        // Units the tier-3 sentence on screen is about.
+        let hintMask: UInt64 = model.hint?.lit ?? 0
+        let bit: UInt64 = 1 << UInt64(index)
+        let explained = !lit && (hintMask & bit) != 0
         let solved = model.isSolved
         ZStack {
             RoundedRectangle(cornerRadius: 8)
                 .fill(solved ? theme.light.opacity(0.55) : lit ? Color.yellow.opacity(0.45) : Color(.secondarySystemBackground))
                 .overlay {
-                    if model.notesMode && r == nil && !solved {
+                    if explained && !solved {
+                        RoundedRectangle(cornerRadius: 8).strokeBorder(Color.orange, lineWidth: 2.5)
+                    } else if model.notesMode && r == nil && !solved {
                         RoundedRectangle(cornerRadius: 8).strokeBorder(Color.accentColor.opacity(0.5), style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
                     }
                 }
@@ -352,7 +489,7 @@ struct UnitCell: View {
             return true
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Unit \(model.puzzle.grid.label(index)), \(r.map { "\(model.spoken($0)), \(moodWord(model.mood($0)))" } ?? crossWord(model.cross(index)))\(lit ? ", suggested" : "")")
+        .accessibilityLabel("Unit \(model.puzzle.grid.label(index)), \(r.map { "\(model.spoken($0)), \(moodWord(model.mood($0)))" } ?? crossWord(model.cross(index)))\(lit ? ", suggested" : explained ? ", in the hint" : "")")
         .accessibilityAddTraits(.isButton)
         .accessibilityAction(named: "Send back to tray") {
             if let r, !model.isGiven(r) { model.remove(r) }
