@@ -62,9 +62,8 @@ private struct UITestAppearance: ViewModifier {
     let ui: UITestConfig?
     func body(content: Content) -> some View {
         if let ui {
-            content
-                .preferredColorScheme(ui.dark ? .dark : .light)
-                .dynamicTypeSize(ui.largeText ? .accessibility2 : .large)
+            // Text size comes from -UIPreferredContentSizeCategoryName (set by the tests) so sheets scale too.
+            content.preferredColorScheme(ui.dark ? .dark : .light)
         } else {
             content
         }

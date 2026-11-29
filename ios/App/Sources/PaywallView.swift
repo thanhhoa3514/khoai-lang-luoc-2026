@@ -19,6 +19,24 @@ struct PaywallView: View {
         Benefit(icon: "gift.fill", text: "5 Smart Pencils + 5 Mistake Checks every month"),
     ]
 
+    @State private var loadFailed = false
+
+    private func load() async {
+        loadFailed = false
+        await plus.loadProducts()
+        loadFailed = plus.products.isEmpty
+    }
+
+    @ViewBuilder private var footerLinks: some View {
+        Group {
+            Button("Restore Purchases") { Task { await plus.restore() } }
+            Button("Terms") { page = .terms }
+            Button("Privacy") { page = .privacy }
+        }
+        .frame(minHeight: 44)
+        .contentShape(Rectangle())
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -32,16 +50,22 @@ struct PaywallView: View {
                     if plus.isPlus(backend) {
                         Label("You have Plus. Thank you!", systemImage: "checkmark.seal.fill").font(.headline).foregroundStyle(.green)
                     } else if plus.products.isEmpty {
-                        ProgressView().task { await plus.loadProducts() }
+                        if loadFailed {
+                            VStack(spacing: 8) {
+                                Text("Couldn't load prices. Check your connection.").font(.callout).foregroundStyle(.secondary)
+                                Button("Try Again") { Task { await load() } }.buttonStyle(.bordered)
+                            }
+                        } else {
+                            ProgressView().task { await load() }
+                        }
                     } else {
                         ForEach(plus.products, id: \.id) { p in productButton(p) }
                     }
                     Text("Plus renews automatically until you cancel. Your Apple ID is charged within 24 hours before each renewal. Cancel anytime in Settings → Apple ID → Subscriptions. Ads you choose to watch for a hint are not removed.")
                         .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
-                    HStack(spacing: 20) {
-                        Button("Restore Purchases") { Task { await plus.restore() } }
-                        Button("Terms") { page = .terms }
-                        Button("Privacy") { page = .privacy }
+                    ViewThatFits {
+                        HStack(spacing: 20) { footerLinks }
+                        VStack(spacing: 4) { footerLinks }
                     }
                     .font(.footnote)
                 }

@@ -4,7 +4,7 @@ import XCTest
 /// (contrast, clipped text, small hit areas, missing labels). Nothing here fails on looks: CI uploads the
 /// pictures and audit reports as the `screenshots` artifact for review. Failures mean a screen didn't open.
 final class ScreenshotTests: XCTestCase {
-    private let variants: [(name: String, args: [String])] = [("light", []), ("dark", ["-uiDark"]), ("large", ["-uiLargeText"])]
+    private let variants: [(name: String, args: [String])] = [("light", []), ("dark", ["-uiDark"]), ("large", ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"])]
 
     override func setUp() {
         continueAfterFailure = true
@@ -47,7 +47,7 @@ final class ScreenshotTests: XCTestCase {
             let waiting = app.buttons.matching(NSPredicate(format: "label ENDSWITH ', waiting'")).firstMatch
             if waiting.waitForExistence(timeout: 5) {
                 waiting.tap()
-                let pencil = app.buttons["Smart Pencil, 2 left"]
+                let pencil = app.buttons["item.smart_pencil"]
                 if pencil.exists && pencil.isEnabled { pencil.tap() }
                 shot(app, "L45-pencil", tag)
             }
@@ -57,8 +57,10 @@ final class ScreenshotTests: XCTestCase {
 
     func testOutOfItemsOpensShop() {
         each(["-uiCompleted", "35", "-uiLevel", "36"]) { app, tag in
-            let check = app.buttons["Mistake Check, 0 left"]
+            let check = app.buttons["item.check_mistakes"]
             XCTAssert(check.waitForExistence(timeout: 10))
+            XCTAssertEqual(check.label, "Mistake Check, 0 left")
+            shot(app, "L36-items-empty", tag)
             check.tap()
             XCTAssert(app.navigationBars["Shop"].waitForExistence(timeout: 5))
             shot(app, "shop-from-game", tag)

@@ -50,15 +50,18 @@ struct GameView: View {
                     Text(c).font(.callout).foregroundStyle(.secondary)
                 }
                 BuildingView(model: model, cell: cell)
+                // The explanation wins space over the rules list, which scrolls.
                 if let h = model.hint, !h.text.isEmpty {
-                    HintBanner(text: h.text)
+                    HintBanner(text: h.text).layoutPriority(1)
                 } else if let n = model.itemNote {
-                    HintBanner(text: [n])
+                    HintBanner(text: [n]).layoutPriority(1)
                 }
                 TrayView(model: model, cell: cell)
                 ScrollView {
                     RulesView(model: model).padding(.bottom, 8)
                 }
+                // The bottom bar floats over content (iOS 26): leave room so the last rule can scroll above it.
+                .contentMargins(.bottom, 72, for: .scrollContent)
             }
             .padding(.horizontal)
             .padding(.top, 8)
@@ -141,11 +144,18 @@ struct GameView: View {
         return Button {
             if n == 0 { showShop = true } else if act() { backend.use(item, level: model.level.id) }
         } label: {
-            Label("\(title) \(n)", systemImage: item.symbol)
-                .labelStyle(.titleAndIcon)
+            // iOS 26 bottom bars draw a Label as its icon only, so the balance is part of the content.
+            HStack(spacing: 4) {
+                Image(systemName: item.symbol)
+                Text("\(n)").font(.subheadline.weight(.semibold)).monospacedDigit()
+            }
+            .fixedSize()
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(item.name), \(n) left")
         }
         .disabled(n > 0 && !ready)
         .accessibilityLabel("\(item.name), \(n) left")
+        .accessibilityIdentifier("item.\(item.rawValue)")
     }
 
     /// Cells shrink with the screen and the grid (4×5 on a 375pt iPhone SE), never below the 44pt touch target.
@@ -213,7 +223,12 @@ struct GameView: View {
         VStack(spacing: 12) {
             Text("Everyone is happy!").font(.title2.bold())
             if let r = backend.lastReward, r.level == model.level.id {
-                Label("Gift: \(r.text)", systemImage: r.item.symbol).font(.headline).foregroundStyle(.orange)
+                Label {
+                    Text("Gift: \(r.text)")
+                } icon: {
+                    Image(systemName: r.item.symbol).foregroundStyle(.orange)
+                }
+                .font(.headline)
             }
             Button(index + 1 < store.levels.count ? "Next building" : "Back to the street") {
                 if index + 1 < store.levels.count { onNext(index + 1) } else { dismiss() }
@@ -231,7 +246,7 @@ struct HintBanner: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            ForEach(text, id: \.self) { Text($0) }
+            ForEach(text, id: \.self) { Text($0).fixedSize(horizontal: false, vertical: true) }
         }
         .font(.callout)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -286,7 +301,7 @@ struct UnitCell: View {
             } else if model.ruledOut(index) {
                 Image(systemName: "xmark").font(.system(size: size * 0.4, weight: .light)).foregroundStyle(.secondary)
             } else {
-                Text(model.puzzle.grid.label(index)).font(.caption2).foregroundStyle(.secondary)
+                Text(model.puzzle.grid.label(index)).font(.caption2).foregroundStyle(.primary.opacity(0.7))
             }
         }
         .frame(width: size, height: size)
@@ -340,9 +355,12 @@ struct ResidentBadge: View {
                 }
                 if model.isGiven(resident) {
                     Image(systemName: "lock.fill")
-                        .font(.system(size: max(8, size * 0.2)))
+                        .font(.system(size: max(8, size * 0.18), weight: .bold))
                         .foregroundStyle(.white)
+                        .padding(3)
+                        .background(Circle().fill(.black.opacity(0.45)))
                         .offset(x: size * 0.36, y: -size * 0.36)
+                        .accessibilityHidden(true)
                 }
             }
             .frame(width: size, height: size)
@@ -370,7 +388,7 @@ struct TrayView: View {
     var body: some View {
         let returning = model.selectedOnBuilding
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 14) {
+            HStack(alignment: .top, spacing: 14) {
                 ForEach(model.tray, id: \.self) { r in
                     ResidentBadge(model: model, resident: r, size: min(cell, 64) * 0.62)
                         .frame(minWidth: 44, minHeight: 44)

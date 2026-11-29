@@ -7,7 +7,7 @@ import PuzzleCore
 /// -uiLevel N              open LN at launch
 /// -uiAlmostSolved         LN's board holds the solution minus one resident
 /// -uiWallet a:2,b:1       item balances
-/// -uiDark / -uiLargeText  appearance
+/// -uiDark                 dark appearance (text size: -UIPreferredContentSizeCategoryName)
 /// -uiPaywall              present the Plus paywall
 struct UITestConfig {
     let completed: Int
@@ -15,7 +15,6 @@ struct UITestConfig {
     let almostSolved: Bool
     let wallet: [String: Int]
     let dark: Bool
-    let largeText: Bool
     let paywall: Bool
     let defaults: UserDefaults
 
@@ -33,7 +32,7 @@ struct UITestConfig {
         }
         return UITestConfig(completed: value("-uiCompleted").flatMap(Int.init) ?? 0, level: value("-uiLevel").flatMap(Int.init),
                             almostSolved: a.contains("-uiAlmostSolved"), wallet: wallet, dark: a.contains("-uiDark"),
-                            largeText: a.contains("-uiLargeText"), paywall: a.contains("-uiPaywall"), defaults: d)
+                            paywall: a.contains("-uiPaywall"), defaults: d)
         #else
         return nil
         #endif
