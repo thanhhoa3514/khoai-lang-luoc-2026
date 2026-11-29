@@ -12,7 +12,9 @@ enum Wire {
         var attestKeyId: String?, challenge: String?, attestationObject: String?
     }
     struct RefreshRequest: Encodable { let refreshToken: String }
-    struct AppleLinkRequest: Encodable { let identityToken: String; let authorizationCode: String? }
+    /// `nonce`: the raw one from POST /v1/auth/apple/nonce; Apple got its SHA-256, which the server checks in the token.
+    struct AppleLinkRequest: Encodable { let identityToken: String; let authorizationCode: String?; let nonce: String }
+    struct AppleNonce: Decodable { let nonce: String; let expiresIn: Int }
     /// `merged`: this Apple ID already had an account; the tokens are for that one and this device moved to it.
     struct AppleLinkResponse: Decodable {
         let userId: UUID
@@ -240,6 +242,11 @@ actor APIClient {
 
     func put<T: Decodable, B: Encodable>(_ path: String, _ body: B) async throws -> T {
         try await send("PUT", path, body: body)
+    }
+
+    /// POST /v1/auth/apple/nonce: single use, bound to this session, lives `expiresIn` seconds (5 min).
+    func appleNonce() async throws -> Wire.AppleNonce {
+        try await post("v1/auth/apple/nonce", [String: String]())
     }
 
     /// POST /v1/auth/apple. On a merge the old session is revoked, so the returned tokens replace ours at once.

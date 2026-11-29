@@ -206,7 +206,12 @@ struct SettingsView: View {
                     if backend.appleLinked {
                         Label("Signed in with Apple", systemImage: "checkmark.icloud")
                     } else {
-                        SignInWithAppleButton(.signIn) { $0.requestedScopes = [] } onCompletion: { r in Task { await link(r) } }
+                        SignInWithAppleButton(.signIn) { req in
+                            req.requestedScopes = []
+                            req.nonce = backend.appleNonceHash
+                            if req.nonce == nil { Task { await backend.prepareAppleNonce() } }
+                        } onCompletion: { r in Task { await link(r) } }
+                            .task { await backend.prepareAppleNonce() }
                             .signInWithAppleButtonStyle(scheme == .dark ? .white : .black)
                             .frame(minHeight: 44)
                     }

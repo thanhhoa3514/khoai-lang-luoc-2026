@@ -1,4 +1,5 @@
 import Foundation
+import CryptoKit
 
 /// Online side of the game. Offline-first: nothing here blocks play; failures are retried on the next launch,
 /// foreground or level completion (design/03 §1, design/02 §7).
@@ -294,11 +295,31 @@ final class Backend: ObservableObject {
 
     // MARK: Sign in with Apple
 
+    /// Raw Apple nonce and when it stops being accepted (a minute early, for clock drift and the Apple sheet).
+    private var appleNonce: (raw: String, until: Date)?
+
+    /// Fetched before the Apple sheet opens: the button's request closure cannot wait for the network.
+    func prepareAppleNonce() async {
+        if let n = appleNonce, n.until > Date() { return }
+        guard let n = try? await api.appleNonce() else { return }
+        appleNonce = (n.nonce, Date().addingTimeInterval(Double(max(0, n.expiresIn - 60))))
+    }
+
+    /// What goes in `ASAuthorizationAppleIDRequest.nonce`: lowercase hex SHA-256 of the raw nonce. Nil when expired.
+    var appleNonceHash: String? {
+        guard let n = appleNonce, n.until > Date() else { return nil }
+        return SHA256.hash(data: Data(n.raw.utf8)).map { String(format: "%02x", $0) }.joined()
+    }
+
     /// Links this account to the Apple ID. If the Apple ID already has an account (another phone), the server moves
     /// this device to it and merges what was played here; progress only goes up and items add, so nothing is lost.
+    /// The nonce is used up by any attempt, so the next tap gets a new one.
     func linkApple(identityToken: String, authorizationCode: String?) async throws {
+        guard let nonce = appleNonce?.raw else { throw APIError.offline }
+        appleNonce = nil
+        defer { Task { await prepareAppleNonce() } }
         await sync() // items used or won here go to this account first; the merge job carries them over
-        let r = try await api.linkApple(.init(identityToken: identityToken, authorizationCode: authorizationCode))
+        let r = try await api.linkApple(.init(identityToken: identityToken, authorizationCode: authorizationCode, nonce: nonce))
         appleLinked = true
         Analytics.log("apple_link", ["highest_level": store?.highestCompleted ?? 0, "merged": r.merged ? 1 : 0])
         await refresh()
